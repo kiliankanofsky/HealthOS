@@ -281,6 +281,7 @@ export async function syncNow(): Promise<SyncSummary> {
       changes: [],
       results: {
         garminStrength: blocked,
+        workoutProgression: blocked,
         garminCalories: blocked,
         garminRuns: blocked,
         garminMetrics: blocked,

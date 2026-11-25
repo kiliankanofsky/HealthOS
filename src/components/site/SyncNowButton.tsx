@@ -61,6 +61,7 @@ function SyncStatusPill({ summary }: { summary: SyncSummary }) {
   const { results } = summary;
   const entries: { label: string; result: SyncResult }[] = [
     { label: "Strength", result: results.garminStrength },
+    { label: "Garmin-Workouts", result: results.workoutProgression },
     { label: "Kalorien", result: results.garminCalories },
     { label: "Läufe", result: results.garminRuns },
     { label: "Metrics", result: results.garminMetrics },

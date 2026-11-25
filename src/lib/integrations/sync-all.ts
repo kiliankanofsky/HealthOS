@@ -16,6 +16,7 @@ import { syncGarminDailyMetrics } from "@/lib/integrations/garmin-metrics";
 import { syncGarminRuns } from "@/lib/integrations/garmin-runs-import";
 import { getGarminClient } from "@/lib/integrations/garmin-strength";
 import { syncGarminStrength } from "@/lib/integrations/garmin-strength-import";
+import { syncGarminWorkoutProgression } from "@/lib/integrations/garmin-workout-progression";
 import { refreshNextSessionNote } from "@/lib/endurance/ai-note";
 import { getLiveZoneContext } from "@/lib/endurance/live-zones";
 import { matchRunToSession } from "@/lib/endurance/run-match";
@@ -38,6 +39,9 @@ export type SyncSummary = {
   changes: string[];
   results: {
     garminStrength: SyncResult;
+    // Gewicht + Reps der letzten Session als Vorgabe ins gleichnamige
+    // Garmin-Workout schreiben (läuft direkt nach dem Strength-Import).
+    workoutProgression: SyncResult;
     garminCalories: SyncResult;
     garminRuns: SyncResult;
     garminMetrics: SyncResult;
@@ -89,6 +93,21 @@ async function syncStrength(): Promise<Record<string, unknown>> {
     skippedAlreadyImported: result.skippedAlreadyImported,
     skippedConflict: result.skippedConflict,
     skippedUnassigned: result.skippedUnassigned,
+  };
+}
+
+async function syncWorkoutProgression(): Promise<Record<string, unknown>> {
+  const client = await getGarminClient();
+  const result = await syncGarminWorkoutProgression({ client });
+  const failed = result.entries.filter((e) => e.status === "error");
+  if (failed.length > 0) {
+    throw new Error(failed.map((e) => `${e.workout}: ${e.reason}`).join("; "));
+  }
+  return {
+    updated: result.updated,
+    workouts: result.entries
+      .filter((e) => e.status === "updated")
+      .map((e) => e.workout),
   };
 }
 
@@ -243,6 +262,7 @@ export async function runAllSyncs(): Promise<SyncSummary> {
   const ranAt = new Date().toISOString();
   const results = {
     garminStrength: await safe(syncStrength),
+    workoutProgression: await safe(syncWorkoutProgression),
     garminCalories: await safe(syncCalories),
     garminRuns: await safe(syncRuns),
     garminMetrics: await safe(syncMetrics),
@@ -273,6 +293,13 @@ function buildChanges(results: SyncSummary["results"]): string[] {
   const strengthNew = num(results.garminStrength, "imported");
   if (strengthNew > 0)
     out.push(`${plural(strengthNew, "Krafteinheit", "Krafteinheiten")} importiert`);
+
+  if (num(results.workoutProgression, "updated") > 0) {
+    const names = (results.workoutProgression as Record<string, unknown>).workouts;
+    out.push(
+      `Garmin-Workout${Array.isArray(names) && names.length > 1 ? "s" : ""} aktualisiert: ${Array.isArray(names) ? names.join(", ") : ""} (Gewicht/Reps der letzten Session)`,
+    );
+  }
 
   const runsNew = num(results.garminRuns, "imported");
   const runsUpd = num(results.garminRuns, "updated");

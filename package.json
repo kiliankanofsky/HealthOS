@@ -15,6 +15,7 @@
     "db:studio": "drizzle-kit studio",
     "db:query": "tsx scripts/query.ts",
     "garmin:login-check": "tsx scripts/garmin-login-check.ts",
+    "garmin:workout-progression": "tsx scripts/sync-garmin-workout-progression.ts",
     "garmin:strength-list": "tsx scripts/garmin-strength-list.ts",
     "db:sync:garmin": "tsx scripts/sync-garmin-strength.ts",
     "db:sync:nutrition": "tsx scripts/sync-nutrition.ts",

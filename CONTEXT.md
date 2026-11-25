@@ -82,7 +82,7 @@ Heißt: lokales `npm run dev` läuft gegen die lokale SQLite-Datei. Wenn man lok
 
 ### Cron-Job
 
-`vercel.json` definiert: `0 4 * * *` UTC (= 05:00/06:00 lokal je nach Sommer/Winter) → `GET /api/cron/sync`. Vercel sendet `Authorization: Bearer ${CRON_SECRET}`. Endpoint führt 5 Syncs hintereinander aus (garmin-strength, garmin-calories, garmin-runs, garmin-metrics, nutrition) und gibt ein Summary-JSON zurück. Gewicht ist **nicht** dabei — es wird manuell gepflegt. Danach best effort: KI-Tagesübersicht (`ensureDailyOverview`) und Demo-Daten-Auffrischung (`ensureDemoDataFresh`). **Beide Hobby-Cron-Slots sind belegt** — deshalb hängt der Demo-Reseed hier mit drin statt in einem eigenen Cron.
+`vercel.json` definiert: `0 4 * * *` UTC (= 05:00/06:00 lokal je nach Sommer/Winter) → `GET /api/cron/sync`. Vercel sendet `Authorization: Bearer ${CRON_SECRET}`. Endpoint führt die Syncs hintereinander aus (garmin-strength, garmin-workout-progression, garmin-calories, garmin-runs, garmin-metrics, nutrition) und gibt ein Summary-JSON zurück. Gewicht ist **nicht** dabei — es wird manuell gepflegt. Danach best effort: KI-Tagesübersicht (`ensureDailyOverview`) und Demo-Daten-Auffrischung (`ensureDemoDataFresh`). **Beide Hobby-Cron-Slots sind belegt** — deshalb hängt der Demo-Reseed hier mit drin statt in einem eigenen Cron.
 
 ## 4. Datei-Index
 
@@ -171,6 +171,7 @@ Nach Modul gruppiert. **RSC** = Server Component, **CC** = Client Component (`"u
 | `fddb.ts` | Scraping von fddb.info per Cookie → NutritionEntries (`fddbAdapter.fetchNutritionEntries`) |
 | `garmin-strength.ts` | **`getGarminClient()`** — authentifizierter GarminConnect-Client, Tokens in DB |
 | `garmin-strength-import.ts` | `syncGarminStrength()` — Activities → WorkoutSessions+Sets, mit Alias-Mapping. **Zuordnung zur Einheit:** heißt die Aktivität wie eine Einheit (Garmin benennt sie nach dem gestarteten Workout, z.B. „Push"), gewinnt diese direkt; sonst Übungs-Heuristik (≥ 70 % der erkannten Übungen, mind. 4). Archivierte Einheiten sind ausgeschlossen, bei Gleichstand gewinnt die Einheit in Rotation |
+| `garmin-workout-progression.ts` | `syncGarminWorkoutProgression({client,dryRun})` — schreibt Gewicht + Reps der letzten Session jeder Einheit in Rotation ins **gleichnamige Garmin-Workout** (Einheit „Push“ → Workout „Push“). Pro Übung zählt der erste Satz (Gewicht + Reps); Slots mit Override in der letzten Session bleiben unangetastet. **Harte Regel: Struktur nie ändern** — nur `weightValue` + Ende-Kriterium `reps`; Struktur-Fingerprint vor dem PUT und nach Re-Fetch, bei Abweichung wird das Original zurückgeschrieben. Idempotent (kein PUT, wenn Vorgaben schon stimmen). Läuft in `runAllSyncs()` direkt nach dem Strength-Import |
 | `garmin-calories.ts` | `fetchDailyCalories(client, {since,until})` → DailyActivity |
 | `garmin-runs-import.ts` | `syncGarminRuns({since,until,maxPages})` — paginierter Lauf-Import → run_sessions, idempotent via garminActivityId |
 | `garmin-metrics.ts` | `syncGarminDailyMetrics({dates})` — RHR/HRV/Sleep aus offiziellen Methoden + VO₂/Race/LT aus undokumentierten Endpoints (`metrics-service/maxmet/latest/{date}`, `metrics-service/racepredictions/latest/{displayName}`, `biometric-service/biometric/latestLactateThreshold`) |
@@ -223,6 +224,7 @@ Nach Modul gruppiert. **RSC** = Server Component, **CC** = Client Component (`"u
 | `npm run typecheck` | (tsc) | `tsc --noEmit` — ersetzt **nicht** `npm run build` (siehe §7) |
 | `node scripts/screenshots.mjs` | `scripts/screenshots.mjs` | README-Screenshots aus dem **Demo-Modus** (setzt das Demo-Cookie, kein Login). Braucht `npm i -D playwright && npx playwright install chromium` — bewusst keine feste Dependency |
 | `npm run db:sync:garmin` | `scripts/sync-garmin-strength.ts` | Manueller Garmin-Strength-Sync |
+| `npm run garmin:workout-progression` | `scripts/sync-garmin-workout-progression.ts` | Garmin-Workouts mit Gewicht/Reps der letzten Session aktualisieren. `--dry-run` zeigt nur die Änderungen |
 | `npm run db:sync:garmin-calories` | `scripts/sync-garmin-calories.ts` | Manueller Garmin-Calories-Sync |
 | `npm run db:sync:nutrition` | `scripts/sync-nutrition.ts` | Manueller FDDB-Sync |
 | `npm run db:sync:garmin-runs` | `scripts/sync-garmin-runs.ts` | Garmin-Lauf-Sync. Flags: `--since=YYYY-MM-DD`, `--until=…`, `--dry-run`, `--max-pages=N` |
@@ -416,6 +418,8 @@ USE_TURSO=1 npm run dev
 - **Recharts** wirft im Dev manchmal `width(-1) and height(-1)`-Warnings beim SSR — harmlos, layout greift im Client.
 - **`@gooin/garmin-connect`** verwendet OAuth-Tokens; bei MFA-aktiviertem Garmin-Account funktioniert die Library aktuell nicht. Tokens leben jetzt in `garmin_tokens`-Tabelle (siehe Migration 0009).
 - **Neue Übungen brauchen einen Garmin-Code**: Der Einheiten-Dialog legt Übungen ohne `aliases` an. Der Garmin-Import kennt eine Übung aber nur über `exercises.aliases` (bzw. zufällig über Slug/Name) — Sätze mit unbekanntem Code verwirft er still (nur im CLI-Log: „unbekannte Garmin-Codes ignoriert"). Code nachtragen: `npm run garmin:strength-list -- --date=… --diagnose` zeigt die Codes, dann `aliases` per `db:query --write` setzen. Bestehende Sessions füllt der nächste Sync über den Leer-Slot-Backfill selbst nach. Dasselbe gilt für `primary_muscles`/`secondary_muscles`: bleiben sie leer (`[]`), zählt die Übung nicht im Volumen-Avatar (`hypertrophy/volume.ts`).
+- **Garmin-Codes sind global 1:1**: `buildExerciseAliasMap()` mappt jeden Code auf genau eine Übung (letzte gewinnt). Wird eine Übung in einer Einheit ersetzt, den Code von der alten Übung entfernen. Beim Ersetzen eines Slots mit Historie (Push/Pull, 2026-11-25) wurde `exercise_id` des Slots umgehängt und für jede alte Session ein `session_exercise_overrides`-Eintrag mit dem alten Namen angelegt — so bleibt die Historie korrekt beschriftet und zählt nicht in den Trend der neuen Übung.
+- **Gym-Standort**: Garmin liefert für Krafttrainings keine Ortsdaten — Analyse + Alternativen in `docs/gym-location.md`.
 - **FDDB-Cookie** läuft regelmäßig ab; wenn der Cron-Job fehlschlägt mit „Unauthorized" → Cookie aus Browser neu kopieren und in `FDDB_COOKIE` (Vercel + lokal) updaten.
 - **Vercel Hobby-Plan**: Cron läuft max. 1x/Tag, Endpoint-Timeout max. 60s. 6 sequenzielle Syncs sollten in <50s durchlaufen; wenn nicht, in `maxDuration` ggf. erhöhen oder Syncs parallelisieren (`Promise.allSettled`).
 - **Vercel-Build > tsc**: Vercels `next build` ist strenger als `node_modules/.bin/tsc --noEmit`. Vor jedem Push immer **zusätzlich** `npm run build` lokal laufen lassen — sonst kann ein Type-Error in `scripts/` o.ä. erst beim Deploy auffallen (passiert in Commit 6800aa0).
