@@ -15,7 +15,7 @@ Self-Tracking-Tool für **genau einen** Nutzer — die Health-Daten sind bewusst
 
 Zusatz: **Nutrition** (FDDB-Sync, Tageskalorien + Makros), **Daily Activity** (Garmin-Gesamtkalorien) und **Tags** (Cheat/Alkohol-Übersicht unter `/weight/tags`) als Erweiterungen.
 
-**Auth (seit 2026-06-11):** Die gesamte App ist hinter einem Login (Better Auth, E-Mail+Passwort). `src/proxy.ts` (Next-16-Proxy, Node-Runtime) validiert die Session pro Request und leitet sonst auf `/account` um; ausgenommen sind `/account`, `/api/*` (Cron schützt sich selbst per `CRON_SECRET`) und statische Dateien. **Nur EIN Konto erlaubt** — die Health-Daten sind nicht pro Nutzer getrennt, deshalb blockt ein `databaseHooks.user.create.before`-Hook in `src/lib/auth.ts` jede weitere Registrierung (auch auf API-Ebene). Dark-/Light-Mode via `next-themes` (SettingsMenu im Header).
+**Auth (seit 2026-06-11):** Die gesamte App ist hinter einem Login (Better Auth, E-Mail+Passwort). `src/proxy.ts` (Next-16-Proxy, Node-Runtime) validiert die Session pro Request und leitet sonst auf `/account` um; ausgenommen sind `/account`, `/api/*` (Cron und `/api/weight` schützen sich selbst per Bearer-Token) und statische Dateien. **Nur EIN Konto erlaubt** — die Health-Daten sind nicht pro Nutzer getrennt, deshalb blockt ein `databaseHooks.user.create.before`-Hook in `src/lib/auth.ts` jede weitere Registrierung (auch auf API-Ebene). Dark-/Light-Mode via `next-themes` (SettingsMenu im Header).
 
 **Demo-Modus (seit 2026-08-02):** Damit das Projekt öffentlich sein kann, ohne echte Gesundheitsdaten zu zeigen, gibt es unter dem Login den Button „Demo mit Beispieldaten starten". Er setzt ein httpOnly-Cookie (`healthos_demo=1`), der Proxy lässt Requests damit ohne Session durch — und `getDb()` in `src/lib/db/index.ts` liefert für solche Requests eine **komplett getrennte Datenbank** (`TURSO_DEMO_DATABASE_URL`, lokal `data/demo.db`). Details siehe §8.
 
@@ -61,6 +61,7 @@ In Vercel → Settings → Environment Variables gesetzt für Production+Preview
 | `TURSO_DEMO_DATABASE_URL` | Zweite, getrennte Turso-DB für den öffentlichen Demo-Modus. **Fehlt sie, ist der Demo-Modus komplett aus** (Button unsichtbar, Cookie wirkungslos) |
 | `TURSO_DEMO_AUTH_TOKEN` | Token der Demo-DB |
 | `CRON_SECRET` | Bearer-Token, das `/api/cron/sync` erwartet |
+| `WEIGHT_INGEST_TOKEN` | Bearer-Token für `POST /api/weight` (iOS-Kurzbefehl). Bewusst getrennt von `CRON_SECRET`, weil er auf dem Handy liegt. Fehlt er, nimmt der Endpunkt nichts an |
 | `GARMIN_USERNAME` | Garmin Connect Login |
 | `GARMIN_PASSWORD` | Garmin Connect Login |
 | `FDDB_COOKIE` | Cookie für FDDB-Scraping |
@@ -111,6 +112,7 @@ Heißt: lokales `npm run dev` läuft gegen die lokale SQLite-Datei. Wenn man lok
 | `endurance/history/page.tsx` | RSC | Placeholder: historische Trainings-Liste |
 | `endurance/{longevity,performance}/{recommendations,history}/page.tsx` | RSC | Vier Sub-Placeholder (alt — verweist auf die unified Routes oben) |
 | `api/cron/sync/route.ts` | Route Handler | **GET** mit Bearer-Auth, führt 5 Syncs aus (strength/calories/runs/metrics/nutrition) und generiert danach **best effort** die KI-Tagesübersicht fürs Dashboard (`ensureDailyOverview`, idempotent; schlägt sie fehl, holt die Startseite sie per Self-Heal nach) |
+| `api/weight/route.ts` | Route Handler | **POST** mit Bearer-Auth (`WEIGHT_INGEST_TOKEN`), Body `{ weight, date? }` → `upsertWeightEntry` (source `manual`). Ohne `date` gilt heute in Europe/Berlin; Komma-Zahlen als String werden akzeptiert. Für den iOS-Kurzbefehl „Gewicht loggen" |
 | `account/page.tsx` | RSC | Konto-Seite: ausgeloggt → AuthCard (Login; Registrierung nur solange kein User existiert), eingeloggt → Konto-Übersicht + Abmelden. Ziel des Proxy-Redirects. |
 | `api/auth/[...all]/route.ts` | Route Handler | Better-Auth-Endpunkte (sign-in/up/out, get-session, …) via `toNextJsHandler` |
 
