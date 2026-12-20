@@ -38,7 +38,8 @@ const OPTIONS: { value: Metric; label: string }[] = [
   { value: "volume", label: "Volume Load" },
 ];
 
-const PRIMARY = "#0F172A";
+// Folgt dem Theme (Aura-Blau), statt fest Dunkelblau — sonst im Dark Mode unsichtbar.
+const PRIMARY = "var(--color-primary)";
 
 type Props = {
   sessions: SessionAggregate[];
@@ -138,7 +139,7 @@ export function WorkoutOverviewChart({ sessions, templateSlug }: Props) {
             }}
             style={{ cursor: "pointer" }}
           >
-            <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
+            <CartesianGrid stroke="var(--color-border)" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={formatShortDate}
@@ -159,7 +160,7 @@ export function WorkoutOverviewChart({ sessions, templateSlug }: Props) {
                 if (!active || !payload?.length) return null;
                 const row = payload[0].payload as Row;
                 return (
-                  <div className="rounded-lg bg-card px-3 py-2 text-xs shadow-md ring-1 ring-foreground/10">
+                  <div className="rounded-lg bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md surface">
                     <p className="mb-0.5 font-medium">{formatLong(String(label))}</p>
                     <p className="text-muted-foreground">{row.cycle}. Session</p>
                     <p className="mt-1 tabular-nums">

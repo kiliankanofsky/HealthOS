@@ -34,10 +34,10 @@ import { buildExclusionLookup } from "@/lib/utils/nutrition-exclusions";
 type Range = "1w" | "4w" | "8w" | "3m" | "max";
 
 const OPTIONS: { value: Range; label: string }[] = [
-  { value: "1w", label: "Woche" },
-  { value: "4w", label: "4 Wochen" },
-  { value: "8w", label: "8 Wochen" },
-  { value: "3m", label: "3 Monate" },
+  { value: "1w", label: "1W" },
+  { value: "4w", label: "4W" },
+  { value: "8w", label: "8W" },
+  { value: "3m", label: "3M" },
   { value: "max", label: "Max" },
 ];
 

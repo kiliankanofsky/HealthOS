@@ -59,7 +59,7 @@ function StatCard({
   return (
     <Link
       href="/weight"
-      className="group rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+      className="group rounded-3xl bg-card p-6 surface transition-all hover:-translate-y-0.5 hover:shadow-md"
     >
       <p className="text-[10px] font-medium tracking-[0.2em] text-muted-foreground uppercase">
         {kicker}

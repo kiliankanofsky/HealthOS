@@ -195,7 +195,7 @@ export function NewTrainingUnitDialog({ exerciseNames }: Props) {
                   {rows.map((row, idx) => (
                     <div
                       key={row.key}
-                      className="rounded-xl bg-card p-3 ring-1 ring-foreground/10"
+                      className="rounded-xl bg-card p-3 surface"
                     >
                       <div className="flex items-center gap-2">
                         <div className="flex flex-col">

@@ -20,10 +20,10 @@ import { WeightDayDetailDialog } from "./WeightDayDetailDialog";
 type Range = "1w" | "4w" | "8w" | "3m" | "max";
 
 const OPTIONS: { value: Range; label: string }[] = [
-  { value: "1w", label: "Woche" },
-  { value: "4w", label: "4 Wochen" },
-  { value: "8w", label: "8 Wochen" },
-  { value: "3m", label: "3 Monate" },
+  { value: "1w", label: "1W" },
+  { value: "4w", label: "4W" },
+  { value: "8w", label: "8W" },
+  { value: "3m", label: "3M" },
   { value: "max", label: "Max" },
 ];
 
@@ -203,7 +203,7 @@ export function WeightChartSection({ entries, phases, tags }: Props) {
         <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
           Verlauf
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl options={OPTIONS} value={range} onChange={setRange} size="sm" />
           <div className="flex items-center gap-1">
             <ToggleButton

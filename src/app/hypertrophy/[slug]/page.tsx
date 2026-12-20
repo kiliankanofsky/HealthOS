@@ -163,7 +163,7 @@ export default async function WorkoutPage({
         </div>
       </header>
 
-      <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+      <section className="rounded-3xl bg-card p-6 surface lg:p-8">
         <WorkoutOverviewChart sessions={aggregateSessions} templateSlug={template.slug} />
       </section>
 
@@ -192,7 +192,7 @@ export default async function WorkoutPage({
               <Link
                 key={row.templateExercise.id}
                 href={`/hypertrophy/${template.slug}/exercise/${row.exercise.slug}`}
-                className="group flex items-center gap-3 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10 transition-colors hover:bg-muted/40"
+                className="group flex items-center gap-3 rounded-xl bg-card px-4 py-3 surface transition-colors hover:bg-muted/40"
               >
                 <span className="inline-flex size-7 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums text-muted-foreground">
                   {i + 1}
@@ -225,7 +225,7 @@ export default async function WorkoutPage({
             Noch nichts geloggt. Lege oben rechts eine neue Session an.
           </p>
         ) : (
-          <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card surface">
             {sessions.map((s, idx) => (
               <li key={s.id}>
                 <Link

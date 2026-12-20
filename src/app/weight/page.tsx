@@ -98,7 +98,7 @@ export default async function WeightPage() {
 
       <Link
         href="/weight/entries"
-        className="group block rounded-3xl bg-muted/60 p-6 ring-1 ring-black/5 transition-all hover:bg-muted hover:ring-black/10 sm:p-8 lg:p-10"
+        className="group block rounded-3xl bg-muted/60 p-6 surface transition-all hover:bg-muted sm:p-8 lg:p-10"
       >
         <div className="flex items-center justify-between gap-6">
           <div className="space-y-1">
@@ -178,7 +178,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+    <section className="rounded-3xl bg-card p-6 surface lg:p-8">
       {(title || description) && (
         <div className="mb-5 space-y-1">
           {title && (

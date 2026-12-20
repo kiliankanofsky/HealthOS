@@ -31,7 +31,7 @@ export default function PlanSetupPage() {
           </p>
         </header>
 
-        <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-10">
+        <section className="rounded-3xl bg-card p-6 surface lg:p-10">
           <PlanSetupForm />
         </section>
       </main>

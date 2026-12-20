@@ -267,20 +267,19 @@ export default async function DashboardPage() {
 
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-[1280px] space-y-12 px-4 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-14">
+      <main className="mx-auto w-full max-w-[1280px] space-y-12 px-4 pt-8 pb-10 sm:px-8 sm:py-10 lg:px-10 lg:py-14">
         {/* ---- Header ---- */}
-        <header className="space-y-2">
+        <header className="space-y-3">
           <p className="text-[11px] font-medium tracking-[0.22em] text-primary uppercase">
-            Übersicht
+            {formatTodayLabel(todayIso)}
           </p>
           <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-            Health and Performance Dashboard
+            Heute
           </h1>
           <p className="max-w-xl text-sm text-muted-foreground">
-            Alle drei Module auf einen Blick — Workouts, Wochen-Totals,
-            KI-Einordnung und deine aktuellen Werte.
+            Training, Erholung und Gewicht auf einen Blick.
           </p>
-          <div className="pt-2">
+          <div className="pt-1">
             <SyncNowSlot />
           </div>
         </header>
@@ -289,11 +288,11 @@ export default async function DashboardPage() {
         {/* items-start: Cards behalten ihre natürliche Höhe (Kalender wird
             sonst auf die Höhe der beiden Totals-Cards gestreckt). */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          <section className="rounded-3xl bg-card p-4 ring-1 ring-black/5 shadow-sm sm:p-6 lg:col-span-2 lg:p-8">
+          <section className="rounded-3xl bg-card p-4 surface sm:p-6 lg:col-span-2 lg:p-8">
             <MetaCalendar markers={markers} todayIso={todayIso} />
           </section>
           <div className="space-y-6">
-            <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm">
+            <section className="rounded-3xl bg-card p-6 surface">
               <TotalsCard
                 heading="Running"
                 stats={runningStats}
@@ -302,7 +301,7 @@ export default async function DashboardPage() {
                 totalRow={runningTotal}
               />
             </section>
-            <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm">
+            <section className="rounded-3xl bg-card p-6 surface">
               <TotalsCard
                 heading="Gym"
                 stats={gymStats}
@@ -322,10 +321,10 @@ export default async function DashboardPage() {
             sub="Tägliche KI-Einordnung deiner Bereiche und ein Assistent, der alle deine Daten kennt."
           />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-7">
+            <div className="rounded-3xl bg-card p-6 surface lg:p-7">
               <DailyOverviewCard overview={overview} />
             </div>
-            <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-7">
+            <div className="rounded-3xl bg-card p-6 surface lg:p-7">
               <DashboardChat />
             </div>
           </div>
@@ -340,7 +339,7 @@ export default async function DashboardPage() {
             href="/endurance"
           />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-7">
+            <div className="rounded-3xl bg-card p-6 surface lg:p-7">
               <NextSessionCard
                 session={nextSession}
                 blocks={nextBlocks}
@@ -349,7 +348,7 @@ export default async function DashboardPage() {
                 todayIso={todayIso}
               />
             </div>
-            <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-7">
+            <div className="rounded-3xl bg-card p-6 surface lg:p-7">
               <MetricsDashboard
                 latest={latestMetrics}
                 history={metricsHistory}
@@ -391,6 +390,18 @@ export default async function DashboardPage() {
       </main>
     </AppShell>
   );
+}
+
+// „Sonntag · 20. Dezember" — der Kalendertag in Europe/Berlin (todayIso).
+function formatTodayLabel(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`)
+    .toLocaleDateString("de-DE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    })
+    .replace(", ", " · ");
 }
 
 const PHASE_LABEL: Record<"cut" | "bulk" | "maintenance", string> = {

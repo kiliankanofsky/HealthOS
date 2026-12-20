@@ -48,93 +48,113 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* =============================================================
+   HealthOS „Aura" — dunkel zuerst, schlicht, futuristisch.
+   Fast-schwarzer Grund mit blauem Glow, gläserne Flächen, eine
+   Display-Serif für Seitentitel, Mono für Labels und Kennzahlen.
+   Hell bleibt als Variante erhalten, ist aber nicht mehr Standard.
+   ============================================================= */
 :root {
-  /* Apple HIG inspired font stack: SF Pro on macOS/iOS first, Inter (geladen via
-     next/font in app/layout.tsx) als hochwertiger Fallback, dann System-Stack. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-    var(--font-inter), "Helvetica Neue", system-ui, sans-serif;
-  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    var(--font-inter), "Helvetica Neue", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono",
-    "Liberation Mono", monospace;
+  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", system-ui, sans-serif;
+  --font-heading: var(--font-geist), -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), "New York", "Iowan Old Style",
+    Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo,
+    monospace;
 
-  /* HIG-Light. Off-white background, hairline borders, system blue accent. */
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.16 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0 0);
+  /* Hell: Porzellan statt Weiß, damit der Glow noch trägt. */
+  --background: oklch(0.975 0.004 265);
+  --foreground: oklch(0.17 0.01 265);
+  --card: oklch(1 0 0 / 0.78);
+  --card-foreground: oklch(0.17 0.01 265);
+  --popover: oklch(0.995 0.002 265);
+  --popover-foreground: oklch(0.17 0.01 265);
 
-  /* System blue #007AFF in oklch. */
-  --primary: oklch(0.598 0.181 256.6);
+  --primary: oklch(0.56 0.2 258);
   --primary-foreground: oklch(0.99 0 0);
 
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.46 0 0);
-  --accent: oklch(0.95 0.02 256);
-  --accent-foreground: oklch(0.598 0.181 256.6);
-  --destructive: oklch(0.62 0.21 25);
-  --border: oklch(0.92 0 0);
-  --input: oklch(0.94 0 0);
-  --ring: oklch(0.598 0.181 256.6);
+  --secondary: oklch(0.94 0.006 265);
+  --secondary-foreground: oklch(0.2 0.01 265);
+  --muted: oklch(0.94 0.006 265);
+  --muted-foreground: oklch(0.48 0.012 265);
+  --accent: oklch(0.93 0.03 258);
+  --accent-foreground: oklch(0.45 0.18 258);
+  --destructive: oklch(0.6 0.21 25);
+  --border: oklch(0.17 0.01 265 / 9%);
+  --input: oklch(0.17 0.01 265 / 11%);
+  --ring: oklch(0.56 0.2 258);
 
-  --chart-1: oklch(0.598 0.181 256.6); /* system blue */
-  --chart-2: oklch(0.66 0.17 154);
-  --chart-3: oklch(0.7 0.18 50);
-  --chart-4: oklch(0.55 0.22 290);
-  --chart-5: oklch(0.65 0.2 25);
+  --chart-1: oklch(0.56 0.2 258);
+  --chart-2: oklch(0.66 0.15 175);
+  --chart-3: oklch(0.72 0.16 60);
+  --chart-4: oklch(0.58 0.2 295);
+  --chart-5: oklch(0.64 0.2 20);
 
-  --radius: 0.875rem; /* 14px — HIG range 12–16 */
+  --aura-1: oklch(0.7 0.16 255 / 0.22);
+  --aura-2: oklch(0.75 0.12 200 / 0.14);
+
+  --radius: 1rem; /* 16px — etwas weicher als vorher (14px), „App" statt „Seite" */
 
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.598 0.181 256.6);
+  --sidebar-primary: oklch(0.56 0.2 258);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.95 0.02 256);
-  --sidebar-accent-foreground: oklch(0.598 0.181 256.6);
-  --sidebar-border: oklch(0.92 0 0);
-  --sidebar-ring: oklch(0.598 0.181 256.6);
+  --sidebar-accent: oklch(0.93 0.03 258);
+  --sidebar-accent-foreground: oklch(0.45 0.18 258);
+  --sidebar-border: oklch(0.17 0.01 265 / 9%);
+  --sidebar-ring: oklch(0.56 0.2 258);
 }
 
 .dark {
-  --background: oklch(0.13 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --background: oklch(0.11 0.012 265);
+  --foreground: oklch(0.97 0.004 265);
+  /* Durchscheinend: der Glow hinter den Karten schimmert leicht durch. */
+  --card: oklch(0.2 0.016 265 / 0.55);
+  --card-foreground: oklch(0.97 0.004 265);
+  --popover: oklch(0.17 0.014 265);
+  --popover-foreground: oklch(0.97 0.004 265);
 
-  --primary: oklch(0.65 0.18 256.6);
-  --primary-foreground: oklch(0.13 0 0);
+  --primary: oklch(0.72 0.16 252);
+  --primary-foreground: oklch(0.12 0.02 265);
 
-  --secondary: oklch(0.24 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.24 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.28 0.04 256);
-  --accent-foreground: oklch(0.85 0.1 256);
+  --secondary: oklch(0.24 0.014 265);
+  --secondary-foreground: oklch(0.97 0.004 265);
+  --muted: oklch(0.23 0.014 265);
+  --muted-foreground: oklch(0.68 0.014 265);
+  --accent: oklch(0.27 0.05 258);
+  --accent-foreground: oklch(0.86 0.09 252);
   --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.65 0.18 256.6);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 10%);
+  --ring: oklch(0.72 0.16 252);
 
-  --chart-1: oklch(0.65 0.18 256.6);
-  --chart-2: oklch(0.7 0.17 154);
-  --chart-3: oklch(0.75 0.18 50);
-  --chart-4: oklch(0.65 0.2 290);
-  --chart-5: oklch(0.7 0.2 25);
+  --chart-1: oklch(0.72 0.16 252);
+  --chart-2: oklch(0.76 0.13 175);
+  --chart-3: oklch(0.8 0.14 70);
+  --chart-4: oklch(0.7 0.17 295);
+  --chart-5: oklch(0.72 0.18 20);
 
-  --sidebar: oklch(0.18 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.65 0.18 256.6);
-  --sidebar-primary-foreground: oklch(0.13 0 0);
-  --sidebar-accent: oklch(0.24 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.65 0.18 256.6);
+  --aura-1: oklch(0.55 0.2 260 / 0.38);
+  --aura-2: oklch(0.6 0.15 215 / 0.18);
+
+  --sidebar: oklch(0.17 0.014 265);
+  --sidebar-foreground: oklch(0.97 0.004 265);
+  --sidebar-primary: oklch(0.72 0.16 252);
+  --sidebar-primary-foreground: oklch(0.12 0.02 265);
+  --sidebar-accent: oklch(0.24 0.014 265);
+  --sidebar-accent-foreground: oklch(0.97 0.004 265);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.72 0.16 252);
+}
+
+/* Gläserne Fläche: ersetzt das alte „ring-black/5 shadow-sm", das auf
+   dunklem Grund unsichtbar war. Haarlinie + Lichtkante oben. */
+@utility surface {
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.06);
 }
 
 @layer base {
@@ -143,8 +163,11 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    /* Inter+SF Pro: typografische Tweaks für Lesbarkeit auf allen Devices. */
-    font-feature-settings: "ss01", "cv11", "case", "calt";
+    position: relative;
+    isolation: isolate;
+    /* Kein Gummiband-Blau hinter der Seite auf iOS. */
+    overscroll-behavior-y: none;
+    font-feature-settings: "calt";
     font-variant-ligatures: common-ligatures;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -152,6 +175,7 @@
   }
   html {
     @apply font-sans;
+    -webkit-text-size-adjust: 100%;
   }
   /* Heading-Tightening — Apple-typisch leicht enger Buchstabenabstand
      auf größeren Schriftgrößen. */
@@ -160,7 +184,110 @@
   }
   /* Abgerundete Selektion in Apple-Blau. */
   ::selection {
-    background-color: oklch(0.598 0.181 256.6 / 25%);
+    background-color: oklch(0.72 0.16 252 / 30%);
+  }
+  /* Zahlen springen nicht, wenn sich Ziffern ändern. */
+  body {
+    font-variant-numeric: tabular-nums;
   }
 }
 
+/* ---- Aura: fixer Glow hinter allem. Ein Pseudo-Element statt
+   background-attachment: fixed, das iOS Safari ignoriert. ---- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 50% 115%, var(--aura-1), transparent 60%),
+    radial-gradient(80% 45% at 85% -10%, var(--aura-2), transparent 65%);
+}
+
+/* ---- Typografie ----
+   Unlayered, damit sie die Tailwind-Größen der bestehenden Seiten-Header
+   (text-3xl … lg:text-5xl) gezielt überstimmt: ein Ort statt 17 Seiten. */
+h1.font-heading {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 8vw + 0.5rem, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Abschnitts- und Karten-Titel: dieselbe Serif. Eine kursive Regular wirkt
+   kleiner als die alte Semibold-Sans, daher eine Stufe größer — die Größe
+   folgt der Utility, die die Seite gesetzt hat. */
+h2.font-heading {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+h2.font-heading.text-base { font-size: 1.35rem; }
+h2.font-heading.text-lg { font-size: 1.5rem; }
+h2.font-heading.text-xl { font-size: 1.65rem; }
+h2.font-heading.text-2xl { font-size: 2.1rem; }
+h2.font-heading.text-3xl { font-size: clamp(2.2rem, 3vw + 1.3rem, 3rem); }
+
+/* Eyebrows und Mini-Labels (uppercase + Sperrung) laufen in Mono —
+   das ist die „Instrumenten"-Ebene des Designs. */
+.uppercase[class*="tracking-"] {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* Fester Abstand unten für die Tab-Bar auf dem Handy, inkl. Home-Indicator. */
+:root {
+  --tabbar-h: 5.25rem; /* h-16 Leiste + 0.5rem Abstand + Luft */
+}
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+}
+
+/* iOS zoomt beim Fokus in jedes Feld unter 16 px hinein und bleibt dann
+   gezoomt. Auf Touch-Geräten daher alle Formularfelder auf 16 px — ein Ort
+   statt 15 Dialoge. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Kein grauer Tap-Blitz und kein Text-Markieren beim Halten auf Buttons. */
+button,
+a,
+[role="tab"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* Recharts setzt Tooltip-Farben inline (weiß, schwarzer Rahmen). Ein Ort
+   statt sechs Charts: im Theme deckend, mit Haarlinie. */
+.recharts-default-tooltip {
+  background-color: var(--popover) !important;
+  border-color: var(--border) !important;
+  color: var(--popover-foreground);
+}

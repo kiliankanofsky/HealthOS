@@ -112,7 +112,8 @@ Heißt: lokales `npm run dev` läuft gegen die lokale SQLite-Datei. Wenn man lok
 | `endurance/history/page.tsx` | RSC | Placeholder: historische Trainings-Liste |
 | `endurance/{longevity,performance}/{recommendations,history}/page.tsx` | RSC | Vier Sub-Placeholder (alt — verweist auf die unified Routes oben) |
 | `api/cron/sync/route.ts` | Route Handler | **GET** mit Bearer-Auth, führt 5 Syncs aus (strength/calories/runs/metrics/nutrition) und generiert danach **best effort** die KI-Tagesübersicht fürs Dashboard (`ensureDailyOverview`, idempotent; schlägt sie fehl, holt die Startseite sie per Self-Heal nach) |
-| `api/weight/route.ts` | Route Handler | **POST** mit Bearer-Auth (`WEIGHT_INGEST_TOKEN`), Body `{ weight, date? }` → `upsertWeightEntry` (source `manual`). Ohne `date` gilt heute in Europe/Berlin; Komma-Zahlen als String werden akzeptiert. Für den iOS-Kurzbefehl „Gewicht loggen" |
+| `api/weight/route.ts` | Route Handler | **POST** mit Bearer-Auth (`WEIGHT_INGEST_TOKEN`), Body `{ weight, date? }` → `upsertWeightEntry` (source `manual`). Ohne `date` gilt heute in Europe/Berlin; Komma-Zahlen als String werden akzeptiert. Jede Antwort hat zusätzlich `message` (deutscher Klartext), die der Kurzbefehl als Mitteilung zeigt. Für den iOS-Kurzbefehl „Gewicht loggen" — die fertige Datei liegt in `docs/shortcuts/`, gebaut von `scripts/build-weight-shortcut.py` |
+| `manifest.ts` | Metadata-Route | Web-App-Manifest (`/manifest.webmanifest`): „Zum Home-Bildschirm" macht HealthOS zur eigenen iPhone-App (standalone, Icons in `public/icons/`). Der Proxy lässt die Datei ohne Login durch |
 | `account/page.tsx` | RSC | Konto-Seite: ausgeloggt → AuthCard (Login; Registrierung nur solange kein User existiert), eingeloggt → Konto-Übersicht + Abmelden. Ziel des Proxy-Redirects. |
 | `api/auth/[...all]/route.ts` | Route Handler | Better-Auth-Endpunkte (sign-in/up/out, get-session, …) via `toNextJsHandler` |
 
@@ -122,7 +123,7 @@ Außerhalb von `app/`: `src/proxy.ts` (Login-Schutz aller Seiten, siehe §1 Auth
 
 Nach Modul gruppiert. **RSC** = Server Component, **CC** = Client Component (`"use client"`).
 
-- `site/` — `AppShell` (async RSC-Wrapper; rendert im Demo-Modus zusätzlich den `DemoBanner`), `SiteHeader` (mit `SettingsMenu`: Burger-Popover, Konto-Link + Hell/Dunkel-Toggle), `SiteFooter`, `ThemeProvider` (next-themes), `DemoBanner` (CC, Hinweisleiste + „Demo verlassen"), `SyncNowButton` (CC) und `SyncNowSlot` (RSC-Hülle, blendet den Sync-Button im Demo-Modus aus — von allen 4 Seiten benutzt)
+- `site/` — `AppShell` (async RSC-Wrapper; rendert im Demo-Modus zusätzlich den `DemoBanner`), `SiteHeader` (Glas-Leiste; Pill-Nav erst ab `md`, mit `SettingsMenu`: Burger-Popover, Konto-Link + Hell/Dunkel-Toggle), `TabBar` (CC, schwebende Tab-Bar unten, nur < `md`; Einträge aus `navItems` in `lib/site.ts`), `SiteFooter` (nur Desktop), `ThemeProvider` (next-themes), `DemoBanner` (CC, Hinweisleiste + „Demo verlassen"), `SyncNowButton` (CC) und `SyncNowSlot` (RSC-Hülle, blendet den Sync-Button im Demo-Modus aus — von allen 4 Seiten benutzt)
 - `dashboard/` — Start-Dashboard: `MetaCalendar` (CC, Monats-Grid; Läufe orange → `/endurance/[date]`, Gym in Template-Farbe → `/hypertrophy/[slug]/[date]?scope=all`, geplante Plan-Sessions hellgrau → `/endurance/recommendations`), `TotalsCard` (RSC, "This Week"-Card mit 3 Kennzahlen + 7-Tage-Balken + Tagesliste — Running- und Gym-Variante), `DailyOverviewCard` (CC, drei KI-Texte; Self-Heal generiert beim Mount nach, RefreshCw-Button erzwingt Neu-Generierung), `DashboardChat` (CC, ganzheitlicher read-only Chat, Markdown), `NextSessionCard` (RSC, read-only Variante der PlanBoard-Card mit Link statt Edit), `GymCards` (RSC, letzte Session + nächstes Workout laut Rotation), `WeightCards` (RSC, 3 Stat-Cards mit phasengerechter Delta-Färbung)
 - `account/` — `AuthCard` (CC, Login/Registrierung mit deutschen Fehlertexten), `LogoutButton` (CC), `DemoEntryCard` (CC, Einstieg in den Demo-Modus — siehe §8)
 - `weight/` — `WeightChart`/`Chart Section` (Recharts, CC), `WeightStats`, `WeightTable`, `WeightWeekMatrix`, `WeightDayList`, `WeightDayDetailDialog` (CC, nimmt jetzt `tag`-Prop), `WeightDetailView`, `WeightEntryForm` (CC), `PhaseEditDialog` (CC), `TagEditor` (CC, Tag-Übersicht + Edit-Dialog)
@@ -184,7 +185,7 @@ Nach Modul gruppiert. **RSC** = Server Component, **CC** = Client Component (`"u
 
 | Datei | Zweck |
 |---|---|
-| `site.ts` | Konstanten (App-Name, Navigation) |
+| `site.ts` | Konstanten (App-Name, Module, `navItems` + `isNavActive` für Header-Nav und Tab-Bar) |
 | `utils.ts` | `cn()` (tailwind-merge) |
 | `demo/config.ts` | Demo-Modus: `DEMO_COOKIE`, `isDemoConfigured()`, `isDemoRequest()` — einzige Quelle der Wahrheit für den Schalter (§8) |
 | `demo/guard.ts` | Demo-Modus: `isDemo()` + Blockier-Texte für die gesperrten Server Actions |
@@ -225,6 +226,7 @@ Nach Modul gruppiert. **RSC** = Server Component, **CC** = Client Component (`"u
 | `npm run db:seed:demo` | `scripts/seed-demo.ts` | **Demo-DB neu aufbauen** (Migration + Mock-Daten). Lokal → `data/demo.db`; mit `USE_TURSO=1` → `TURSO_DEMO_DATABASE_URL` |
 | `npm run typecheck` | (tsc) | `tsc --noEmit` — ersetzt **nicht** `npm run build` (siehe §7) |
 | `node scripts/screenshots.mjs` | `scripts/screenshots.mjs` | README-Screenshots aus dem **Demo-Modus** (setzt das Demo-Cookie, kein Login). Braucht `npm i -D playwright && npx playwright install chromium` — bewusst keine feste Dependency |
+| `python3 scripts/build-weight-shortcut.py` | `scripts/build-weight-shortcut.py` | Baut + signiert (`shortcuts sign`, nur macOS) den iOS-Kurzbefehl „Gewicht loggen" nach `docs/shortcuts/`. Der Token steckt **nicht** in der Datei — Kurzbefehle fragt ihn beim Import ab |
 | `npm run db:sync:garmin` | `scripts/sync-garmin-strength.ts` | Manueller Garmin-Strength-Sync |
 | `npm run garmin:workout-progression` | `scripts/sync-garmin-workout-progression.ts` | Garmin-Workouts mit Gewicht/Reps der letzten Session aktualisieren. `--dry-run` zeigt nur die Änderungen |
 | `npm run db:sync:garmin-calories` | `scripts/sync-garmin-calories.ts` | Manueller Garmin-Calories-Sync |
@@ -436,6 +438,16 @@ USE_TURSO=1 npm run dev
 - **Ausgeschlossene Zeiträume (`nutrition_exclusions`)**: Gelten **überall dort, wo Kalorien ausgewertet werden** — Kalorien-Chart, Empfehlungs-Card, TDEE-/Maintenance-Schätzung, Energiebilanz-Kacheln, Wochen-Matrix und KI-Kontext. Ein Tag im Ausschluss liefert `caloriesKcal: null` (`kind: "excluded"`), der fddb-Rohwert bleibt in der DB und im Tooltip sichtbar. Die **Gewichts**-Seite jeder Rechnung bleibt unberührt: gewogen wird auch im Urlaub, nur das Essens-Tracking taugt dort nichts. Einstieg ist immer `effectiveCaloriesForDay(entry, tag, date, excluded)` bzw. `buildEffectiveDays(nutrition, tags, exclusions)` — `excluded`/`exclusions` sind **Pflicht-Argumente**, damit ein neuer Aufrufer die Ausschlüsse nicht still aushebelt. Angelegt werden die Zeiträume **ausschließlich von Hand** über den `CalendarOff`-Button im Chart-Header.
 - **Leere Empfehlungs-Card ist ein gültiger Zustand**: Deckt ein Ausschluss das 14- bzw. 28-Tage-Fenster ab, bleiben zu wenige verwertbare Tage und Card wie KI melden „zu wenig Daten" statt einer Zahl. Das ist gewollt — `NutritionRecommendationCard` erklärt über `ExclusionNotice` + `missingDataReason()`, warum dort ein „—" steht.
 - **Tag-Refactor (Migration 0012)**: Tag-Felder (cheatDay/alcohol/cheatMeal/kcalTarget) leben jetzt in `daily_tags`, NICHT mehr in `weight_entries`. Alle Komponenten, die Tags pro Datum brauchen, holen sich einen separaten `tags`-Prop (siehe WeightChartSection, NutritionChartSection, NutritionCorrelationView). Tag-Bearbeitung via Day-Detail-Dialog im Weight-Chart ODER Tag-Editor auf `/weight/tags`.
+
+## 7b. Design-System „Aura" (seit 2026-12-20)
+
+Dunkel zuerst (`ThemeProvider` `defaultTheme="dark"`, Hell bleibt wählbar), fast-schwarzer Grund mit fixem blauem Glow (`body::before`), durchscheinende Karten. Alles zentral in `src/app/globals.css`:
+
+- **Schriften** (`app/layout.tsx`, alle `display: "optional"` gegen Font-Swap-Layout-Shift): Geist (UI), Geist Mono (Labels), Instrument Serif kursiv (Titel).
+- **`surface`-Utility** = Haarlinie + Lichtkante für Karten. Ersetzt das alte `ring-1 ring-black/5 shadow-sm` — neue Karten: `rounded-3xl bg-card p-6 surface`.
+- **Unlayered Regeln, die Utilities bewusst überstimmen** (ein Ort statt 17 Seiten): `h1.font-heading` und `h2.font-heading` werden zur kursiven Serif (h2-Größe folgt der gesetzten `text-*`-Klasse), `.uppercase[class*="tracking-"]` läuft in Mono. Wer einen Titel **nicht** in Serif will, lässt `font-heading` am h1/h2 weg.
+- **Mobile**: Tab-Bar unten, Platz per `body { padding-bottom: var(--tabbar-h) }` reserviert; Safe-Area über `viewportFit: "cover"` + `env(safe-area-inset-*)`; auf Touch-Geräten alle Formularfelder 16 px (sonst zoomt iOS beim Fokus) — schmale Eingabefelder deshalb mit `px-1 text-center` bauen.
+- Zeitraum-Schalter heißen kurz `1W/4W/8W/3M/Max`, damit sie auf 375 px nicht umbrechen.
 
 ## 8. Öffentlicher Demo-Modus
 

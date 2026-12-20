@@ -112,7 +112,7 @@ export function WorkoutAvatarPanel({
           "relative overflow-hidden rounded-3xl",
           "bg-white/55 dark:bg-white/[0.04]",
           "backdrop-blur-xl backdrop-saturate-150",
-          "ring-1 ring-black/5",
+          "surface",
           "shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]",
           "p-6 lg:p-8",
         )}

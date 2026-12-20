@@ -114,7 +114,10 @@ export function PlanCalendar({
   }
 
   return (
+    // Festes id: sonst nummeriert dnd-kit die aria-describedby-IDs auf
+    // Server und Client verschieden → Hydration-Mismatch in der Konsole.
     <DndContext
+      id="plan-calendar"
       sensors={sensors}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
@@ -232,7 +235,7 @@ function DayCell({
       ref={setNodeRef}
       className={cn(
         "group relative min-h-[5.25rem] rounded-xl p-1 ring-1 transition-colors",
-        inPlan ? "bg-muted/30 ring-black/5" : "bg-transparent ring-transparent",
+        inPlan ? "bg-muted/30 ring-foreground/5" : "bg-transparent ring-transparent",
         // Drop-Highlight nur, solange wirklich gezogen wird.
         draggingActive && inPlan && "ring-dashed ring-border",
         isOver && inPlan && "bg-primary/10 ring-2 ring-primary",

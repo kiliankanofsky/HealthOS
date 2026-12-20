@@ -90,7 +90,7 @@ export function WeightWeekMatrix({
   for (let w = 1; w <= maxWeek; w++) rows.push(w);
 
   return (
-    <div className="overflow-x-auto rounded-2xl ring-1 ring-black/5">
+    <div className="overflow-x-auto rounded-2xl surface">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           <tr>

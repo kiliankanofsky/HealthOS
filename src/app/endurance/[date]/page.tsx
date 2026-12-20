@@ -57,7 +57,7 @@ export default async function RunDetailPage({
 function RunCard({ run }: { run: RunSession }) {
   const km = run.distanceMeters / 1000;
   return (
-    <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+    <section className="rounded-3xl bg-card p-6 surface lg:p-8">
       <div className="flex items-center gap-3">
         <span className="inline-flex size-9 items-center justify-center rounded-full bg-[#FC5200]/15 text-[#FC5200]">
           <Footprints className="size-4" />

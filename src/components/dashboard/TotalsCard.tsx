@@ -55,8 +55,10 @@ export function TotalsCard({ heading, stats, bars, rows, totalRow }: Props) {
             <div key={i} className="flex h-full flex-1 flex-col justify-end">
               <div
                 className={cn(
-                  "w-full rounded-sm",
-                  b.value > 0 ? "bg-foreground/70" : "bg-muted",
+                  "w-full rounded-[5px]",
+                  b.value > 0
+                    ? "bg-gradient-to-t from-primary/35 to-primary shadow-[0_0_18px_-4px_var(--primary)]"
+                    : "bg-muted",
                 )}
                 style={{
                   height: b.value > 0 ? `${Math.max((b.value / max) * 100, 8)}%` : "3px",

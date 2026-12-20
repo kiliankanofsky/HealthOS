@@ -52,7 +52,7 @@ export function TagEditor({ tags }: Props) {
           Noch keine Tags. Klick „Tag hinzufügen&ldquo;, um einen Tag zu markieren.
         </div>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-black/5">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl surface">
           {sorted.map((tag) => (
             <li
               key={tag.id}

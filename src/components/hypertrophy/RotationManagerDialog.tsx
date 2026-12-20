@@ -126,7 +126,7 @@ export function RotationManagerDialog({ units }: { units: ManagerUnit[] }) {
               {list.map((u, idx) => (
                 <div
                   key={u.id}
-                  className="rounded-xl bg-card p-3 ring-1 ring-foreground/10"
+                  className="rounded-xl bg-card p-3 surface"
                 >
                   <div className="flex items-center gap-2">
                     <div className="flex flex-col">

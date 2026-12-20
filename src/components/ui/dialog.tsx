@@ -33,7 +33,7 @@ function Popup({ className, children, ...props }: DialogPrimitive.Popup.Props) {
       className={cn(
         "fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100vw-32px))]",
         "-translate-x-1/2 -translate-y-1/2",
-        "rounded-2xl bg-card text-card-foreground p-6 shadow-2xl ring-1 ring-black/5",
+        "rounded-2xl bg-popover text-popover-foreground p-6 shadow-2xl surface",
         "transition-all duration-200 ease-out",
         "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.96]",
         "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]",

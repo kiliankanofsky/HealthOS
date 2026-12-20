@@ -376,7 +376,7 @@ function ExerciseCard({
 
       <div
         className={cn(
-          "grid items-center gap-2 text-[10px] font-medium tracking-wider text-muted-foreground uppercase",
+          "grid items-center gap-1.5 px-0.5 text-[10px] font-medium tracking-wider text-muted-foreground uppercase",
           row.unilateral
             ? "grid-cols-[2.25rem_1fr_2rem_1fr_auto_2rem]"
             : "grid-cols-[2.25rem_1fr_1fr_auto_2rem]",
@@ -409,7 +409,7 @@ function ExerciseCard({
             <div
               key={`${d.id ?? "new"}-${d.setNumber}`}
               className={cn(
-                "grid items-center gap-2 rounded-lg px-1 py-1",
+                "grid items-center gap-1.5 rounded-lg px-0.5 py-1",
                 row.unilateral
                   ? "grid-cols-[2.25rem_1fr_2rem_1fr_auto_2rem]"
                   : "grid-cols-[2.25rem_1fr_1fr_auto_2rem]",
@@ -594,7 +594,7 @@ function NumberInput({
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur}
       placeholder={placeholder}
-      className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring/40"
+      className="w-full min-w-0 rounded-lg border border-border bg-background/60 px-1 py-1.5 text-center text-sm tabular-nums outline-none focus:border-primary/60 focus:ring-2 focus:ring-ring/30"
     />
   );
 }

@@ -202,7 +202,7 @@ export function ChatModelPicker({
             aria-hidden
             onClick={() => setOpen(false)}
           />
-          <div className="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-lg">
+          <div className="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-lg border border-border bg-popover py-1 shadow-lg">
             {options.map((m) => (
               <button
                 key={m}

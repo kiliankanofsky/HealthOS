@@ -54,7 +54,7 @@ type Props = {
   nextSessionNote: string | null;
 };
 
-const CARD = "rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-7";
+const CARD = "rounded-3xl bg-card p-6 surface lg:p-7";
 
 export function PlanBoard({
   planId,

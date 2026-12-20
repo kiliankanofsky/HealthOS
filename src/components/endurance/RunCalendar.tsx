@@ -193,13 +193,15 @@ function RunDayCell({
       href={`/endurance/${marker.date}`}
       title={`Lauf · ${marker.date}`}
       className={cn(
-        "relative inline-flex size-10 items-center justify-center rounded-full text-white shadow-sm ring-2 transition-transform hover:scale-110",
-        RUN_BG,
-        isToday ? "ring-foreground/40" : "ring-transparent",
-        faded && "opacity-50",
+        // Getönt wie im Meta-Kalender der Startseite: 22-%-Fläche in
+        // Strava-Orange, neutrales Icon.
+        "relative isolate inline-flex size-10 items-center justify-center rounded-full text-foreground/90 transition-transform duration-150 ease-out active:scale-95",
+        isToday && "ring-2 ring-foreground/70",
+        faded && "opacity-45",
       )}
     >
-      <Footprints className="size-4" />
+      <span aria-hidden className={cn("absolute inset-0 -z-10 rounded-full opacity-[0.22]", RUN_BG)} />
+      <Footprints className="size-4" strokeWidth={1.8} />
       {extraCount > 0 && (
         // Double-Day-Indikator: bei mehreren Läufen am gleichen Tag setzt
         // sich ein zweites, rotes Schuh-Icon in die rechte obere Ecke des

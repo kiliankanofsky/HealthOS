@@ -154,7 +154,7 @@ async function PlanView({ plan }: { plan: TrainingPlan }) {
 // Schlanke Kopfzeile über den Cards: Name, Status, Link zum Setup.
 function PlanHeader({ plan }: { plan: TrainingPlan }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-3.5 ring-1 ring-black/5 shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-3.5 surface">
       <div className="flex items-center gap-3">
         <h2 className="font-heading text-lg font-medium">{plan.name}</h2>
         <StatusBadge status={plan.status} />
@@ -180,7 +180,7 @@ function SetupPending({
 }) {
   return (
     <section className="space-y-6">
-      <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+      <div className="rounded-3xl bg-card p-6 surface lg:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
@@ -202,11 +202,11 @@ function SetupPending({
         </div>
       </div>
 
-      <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+      <div className="rounded-3xl bg-card p-6 surface lg:p-8">
         <PlanGeneratorButton planId={plan.id} existingPrimarySessionCount={0} />
       </div>
 
-      <div className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+      <div className="rounded-3xl bg-card p-6 surface lg:p-8">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="font-heading text-lg font-medium">Wochenstruktur</h3>
@@ -238,7 +238,7 @@ function SetupPending({
 
 function EmptyState() {
   return (
-    <section className="rounded-3xl bg-card p-10 text-center ring-1 ring-black/5 shadow-sm">
+    <section className="rounded-3xl bg-card p-10 text-center surface">
       <Target className="mx-auto mb-4 size-10 text-primary" />
       <h2 className="font-heading text-2xl font-medium">Noch kein Plan</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">

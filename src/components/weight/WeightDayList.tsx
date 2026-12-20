@@ -38,7 +38,7 @@ export function WeightDayList({ entries, tags, onOpenDay }: Props) {
   for (const e of entries) byDate.set(e.date, e.weightKg);
 
   return (
-    <div className="overflow-hidden rounded-2xl ring-1 ring-black/5">
+    <div className="overflow-hidden rounded-2xl surface">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           <tr>

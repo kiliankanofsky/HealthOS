@@ -164,24 +164,42 @@ function MarkerCircle({
   faded: boolean;
 }) {
   const Icon = marker.kind === "gym" ? Dumbbell : Footprints;
+  const solid =
+    marker.kind === "run"
+      ? RUN_BG
+      : marker.kind === "gym"
+        ? (marker.colorClass ?? "bg-indigo-500")
+        : null;
   return (
     <Link
       href={marker.href}
       title={marker.title}
       className={cn(
-        "relative inline-flex items-center justify-center rounded-full shadow-sm ring-2 transition-transform hover:z-10 hover:scale-110",
+        // Getönt statt vollflächig: die Modul-Farbe liegt als 22-%-Schicht
+        // unter einem neutralen Icon, ein kleiner Punkt trägt die volle
+        // Farbe. Ruhiger als 20 knallige Kreise, aber weiter unterscheidbar.
+        "relative isolate inline-flex items-center justify-center rounded-full text-foreground/90 transition-transform duration-150 ease-out hover:z-10 active:scale-95",
         compact ? "size-7" : "size-10",
-        marker.kind === "run" && `${RUN_BG} text-white`,
-        marker.kind === "gym" && `${marker.colorClass ?? "bg-indigo-500"} text-white`,
-        // Geplante Sessions: hellgrau unterlegt, dezent.
         marker.kind === "planned" &&
-          "bg-muted text-muted-foreground ring-1 ring-inset ring-border",
-        isToday ? "ring-foreground/40" : "ring-transparent",
-        marker.kind === "planned" && "ring-border",
-        faded && "opacity-50",
+          "border border-dashed border-foreground/20 text-muted-foreground",
+        isToday && "ring-2 ring-foreground/70",
+        faded && "opacity-45",
       )}
     >
-      <Icon className={compact ? "size-3" : "size-4"} />
+      {solid && (
+        <>
+          <span aria-hidden className={cn("absolute inset-0 -z-10 rounded-full opacity-[0.22]", solid)} />
+          <span
+            aria-hidden
+            className={cn(
+              "absolute right-0.5 bottom-0.5 rounded-full ring-2 ring-background",
+              compact ? "size-1.5" : "size-2",
+              solid,
+            )}
+          />
+        </>
+      )}
+      <Icon className={compact ? "size-3" : "size-4"} strokeWidth={1.8} />
     </Link>
   );
 }
@@ -201,7 +219,7 @@ function EmptyDayCell({
         "inline-flex size-10 items-center justify-center rounded-full text-sm tabular-nums",
         isToday
           ? "bg-foreground text-background font-semibold"
-          : "text-muted-foreground/80 ring-1 ring-inset ring-border/70",
+          : "text-muted-foreground/70",
         faded && "opacity-40",
       )}
     >

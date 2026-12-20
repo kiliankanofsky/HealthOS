@@ -151,7 +151,7 @@ export function UnitExerciseManager({
               {list.map((slot, idx) => (
                 <div
                   key={slot.templateExerciseId}
-                  className="flex items-center gap-2 rounded-xl bg-card p-3 ring-1 ring-foreground/10"
+                  className="flex items-center gap-2 rounded-xl bg-card p-3 surface"
                 >
                   <div className="flex flex-col">
                     <button

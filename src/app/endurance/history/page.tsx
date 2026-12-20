@@ -60,7 +60,7 @@ function HistoryCard({ run }: { run: RunSession }) {
   return (
     <Link
       href={`/endurance/${run.date}`}
-      className="group block rounded-2xl bg-card p-5 ring-1 ring-black/5 shadow-sm transition hover:-translate-y-0.5 hover:ring-foreground/15 hover:shadow-md"
+      className="group block rounded-2xl bg-card p-5 surface transition hover:-translate-y-0.5 hover:ring-foreground/15 hover:shadow-md"
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">

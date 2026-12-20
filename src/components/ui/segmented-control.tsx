@@ -15,10 +15,10 @@ type Props<T extends string> = {
   className?: string;
 };
 
-// Apple-style Segmented Control:
-// - Container mit grauem Pill-Background
-// - Aktives Segment: weißer Pill mit dezentem Schatten
-// - Inaktive Segmente: muted-foreground, hover dunkler
+// Segmented Control im Aura-Stil:
+// - Glas-Pill als Container, bricht nie um (scrollt notfalls seitlich)
+// - Aktives Segment: invertiert (hell auf dunkel), wie die Desktop-Nav
+// - Inaktive Segmente: muted-foreground, hover heller
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -26,13 +26,14 @@ export function SegmentedControl<T extends string>({
   size = "md",
   className,
 }: Props<T>) {
-  const padding = size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm";
+  const padding =
+    size === "sm" ? "px-3 py-1 text-xs" : "px-3.5 py-1.5 text-[13px] sm:px-4 sm:text-sm";
 
   return (
     <div
       role="tablist"
       className={cn(
-        "inline-flex items-center rounded-full bg-muted/80 p-1 ring-1 ring-black/5 dark:ring-white/10",
+        "inline-flex max-w-full items-center overflow-x-auto rounded-full bg-foreground/[0.05] p-1 [scrollbar-width:none] surface",
         className,
       )}
     >
@@ -45,10 +46,10 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "rounded-full font-medium transition-all duration-150",
+              "shrink-0 rounded-full font-medium whitespace-nowrap transition-colors duration-150 [-webkit-tap-highlight-color:transparent]",
               padding,
               active
-                ? "bg-white text-foreground shadow-sm dark:bg-card"
+                ? "bg-foreground text-background shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

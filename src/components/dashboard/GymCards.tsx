@@ -44,7 +44,7 @@ export function GymCards({ summaries, rotation, todayIso }: Props) {
       {last ? (
         <Link
           href={`/hypertrophy/${last.slug}/${last.date}?scope=all`}
-          className="group flex flex-col gap-4 rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+          className="group flex flex-col gap-4 rounded-3xl bg-card p-6 surface transition-all hover:-translate-y-0.5 hover:shadow-md"
         >
           <div className="flex items-center justify-between">
             <span
@@ -101,7 +101,7 @@ export function GymCards({ summaries, rotation, todayIso }: Props) {
           </span>
         </Link>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-3xl bg-card p-6 text-center ring-1 ring-black/5 shadow-sm">
+        <div className="flex flex-col items-center justify-center rounded-3xl bg-card p-6 text-center surface">
           <p className="text-sm text-muted-foreground">
             Noch keine Gym-Session geloggt.
           </p>
@@ -112,7 +112,7 @@ export function GymCards({ summaries, rotation, todayIso }: Props) {
       {next ? (
         <Link
           href={`/hypertrophy/${next.slug}`}
-          className="group flex flex-col gap-4 rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+          className="group flex flex-col gap-4 rounded-3xl bg-card p-6 surface transition-all hover:-translate-y-0.5 hover:shadow-md"
         >
           <div className="flex items-center justify-between">
             <span
@@ -144,7 +144,7 @@ export function GymCards({ summaries, rotation, todayIso }: Props) {
           </span>
         </Link>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-3xl bg-card p-6 text-center ring-1 ring-black/5 shadow-sm">
+        <div className="flex flex-col items-center justify-center rounded-3xl bg-card p-6 text-center surface">
           <p className="text-sm text-muted-foreground">
             Keine Einheit in der Rotation.
           </p>

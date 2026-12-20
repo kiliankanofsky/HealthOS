@@ -96,10 +96,10 @@ export default async function EndurancePage() {
         <KmGraphSection allWeeks={allWeeks} runs={runs} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <section className="rounded-3xl bg-card p-4 ring-1 ring-black/5 shadow-sm sm:p-6 lg:col-span-2 lg:p-8">
+          <section className="rounded-3xl bg-card p-4 surface sm:p-6 lg:col-span-2 lg:p-8">
             <RunCalendar markers={markers} tags={tags} />
           </section>
-          <section className="rounded-3xl bg-card p-4 ring-1 ring-black/5 shadow-sm sm:p-6 lg:p-8">
+          <section className="rounded-3xl bg-card p-4 surface sm:p-6 lg:p-8">
             <MetricsDashboard
               latest={latestMetrics}
               history={metricsHistory}
@@ -123,7 +123,7 @@ export default async function EndurancePage() {
           todayIso={todayIso}
         />
 
-        <section className="rounded-3xl bg-card p-4 ring-1 ring-black/5 shadow-sm sm:p-6 lg:p-8">
+        <section className="rounded-3xl bg-card p-4 surface sm:p-6 lg:p-8">
           <div className="mb-4 space-y-1">
             <p className="text-[10px] font-medium tracking-[0.22em] text-muted-foreground uppercase">
               Trainingszonen

@@ -1,139 +1,70 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { SettingsMenu } from "@/components/site/SettingsMenu";
-import { modules, siteConfig } from "@/lib/site";
+import { isNavActive, navItems, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-type Variant = "light" | "dark" | "transparent";
-
-type Props = {
-  variant?: Variant;
-};
-
-// Konsistente Top-Navigation für alle Pages außer der Home (die Home hat
-// einen eigenen, full-bleed Hero). Logo links, Modul-Nav mittig (Desktop),
-// Such-Pseudo + Profile rechts.
-export function SiteHeader({ variant = "light" }: Props) {
+// Schlanke Glas-Leiste oben. Auf dem Handy nur Marke + Einstellungen — die
+// Navigation sitzt dort unten in der Tab-Bar (site/TabBar), wo der Daumen ist.
+// Ab md wandert die Navigation als Pill-Leiste in die Mitte.
+//
+// pt-[env(safe-area-inset-top)]: Als Home-Bildschirm-App läuft die Seite
+// unter der Statusleiste (statusBarStyle black-translucent).
+export function SiteHeader() {
   const pathname = usePathname();
 
-  const tone =
-    variant === "dark"
-      ? "bg-black text-white"
-      : variant === "transparent"
-        ? "bg-transparent text-white"
-        : "bg-background/80 text-foreground backdrop-blur supports-[backdrop-filter]:bg-background/60";
-
-  const ringTone =
-    variant === "light" ? "border-b border-border/60" : "border-b border-white/10";
-
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full",
-        tone,
-        ringTone,
-      )}
-    >
-      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:h-16 lg:px-10">
-        <Link href="/" className="flex items-center gap-2 group">
-          <Logo />
-          {/* App-Name unter sm ausblenden — auf dem iPhone braucht die
-              Modul-Nav den Platz, das Logo reicht als Home-Link. */}
-          <span className="hidden font-heading text-base font-semibold tracking-tight sm:inline lg:text-lg">
+    <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <Monogram />
+          <span className="font-heading text-[15px] font-semibold tracking-tight">
             {siteConfig.name}
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {modules.map((m) => {
-            const active = pathname === m.href || pathname.startsWith(`${m.href}/`);
+        <nav
+          aria-label="Module"
+          className="hidden items-center gap-0.5 rounded-full bg-foreground/[0.04] p-1 surface md:flex"
+        >
+          {navItems.map((item) => {
+            const active = isNavActive(item.href, pathname);
             return (
               <Link
-                key={m.slug}
-                href={m.href}
-                className={cn(
-                  "relative rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? variant === "light"
-                      ? "text-foreground"
-                      : "text-white"
-                    : variant === "light"
-                      ? "text-muted-foreground hover:text-foreground"
-                      : "text-white/60 hover:text-white",
-                )}
+                key={item.slug}
+                href={item.href}
                 aria-current={active ? "page" : undefined}
-              >
-                {m.label}
-                {active && (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute inset-x-3 -bottom-px h-px",
-                      variant === "light" ? "bg-foreground" : "bg-white",
-                    )}
-                  />
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors",
+                  active
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
+              >
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <MobileNav pathname={pathname} variant={variant} />
-          <SettingsMenu variant={variant} />
-        </div>
+        <SettingsMenu />
       </div>
     </header>
   );
 }
 
-function Logo() {
+// Marke als Glyphe statt des weißen PNG-Kachel-Logos: das wirkte auf dem
+// dunklen Grund wie ein Loch in der Leiste.
+function Monogram() {
   return (
     <span
       aria-hidden
-      className="relative inline-flex size-8 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-foreground/10 transition-transform group-hover:scale-105"
+      className="inline-flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-b from-foreground/15 to-foreground/5 font-[family-name:var(--font-display)] text-xl leading-none italic surface transition-transform duration-150 ease-out group-active:scale-95"
     >
-      <Image
-        src="/logo.png"
-        alt=""
-        width={32}
-        height={32}
-        priority
-        className="size-full object-contain"
-      />
+      Π
     </span>
-  );
-}
-
-function MobileNav({ pathname, variant }: { pathname: string; variant: Variant }) {
-  return (
-    <nav className="flex items-center gap-1 md:hidden">
-      {modules.map((m) => {
-        const active = pathname === m.href || pathname.startsWith(`${m.href}/`);
-        return (
-          <Link
-            key={m.slug}
-            href={m.href}
-            className={cn(
-              "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-              active
-                ? variant === "light"
-                  ? "bg-foreground/10 text-foreground"
-                  : "bg-white/15 text-white"
-                : variant === "light"
-                  ? "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
-                  : "text-white/60 hover:text-white",
-            )}
-            aria-current={active ? "page" : undefined}
-          >
-            {m.label}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }

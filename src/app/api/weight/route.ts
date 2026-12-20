@@ -26,6 +26,25 @@ export const dynamic = "force-dynamic";
 const MIN_KG = 30;
 const MAX_KG = 250;
 
+// `error` bleibt maschinenlesbar wie bisher, `message` zeigt der Kurzbefehl
+// direkt als Mitteilung an.
+function fail(error: string, message: string) {
+  return { ok: false, error, message };
+}
+
+function formatKg(kg: number): string {
+  return kg.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+}
+
+function formatDay(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("de-DE", {
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "UTC",
+  });
+}
+
 function isAuthorized(header: string | null, token: string): boolean {
   if (!header) return false;
   const given = Buffer.from(header);
@@ -43,12 +62,18 @@ export async function POST(request: NextRequest) {
   const token = process.env.WEIGHT_INGEST_TOKEN;
   if (!token) {
     return Response.json(
-      { ok: false, error: "WEIGHT_INGEST_TOKEN nicht konfiguriert" },
+      fail("WEIGHT_INGEST_TOKEN nicht konfiguriert", "Server: Token ist nicht eingerichtet."),
       { status: 500 },
     );
   }
   if (!isAuthorized(request.headers.get("authorization"), token)) {
-    return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    return Response.json(
+      fail(
+        "Unauthorized",
+        "Token falsch oder fehlt. Im Kurzbefehl muss der Header „Authorization: Bearer <Token>“ gesetzt sein.",
+      ),
+      { status: 401 },
+    );
   }
 
   let body: unknown;
@@ -56,7 +81,7 @@ export async function POST(request: NextRequest) {
     body = await request.json();
   } catch {
     return Response.json(
-      { ok: false, error: "Body muss JSON sein" },
+      fail("Body muss JSON sein", "Anfrage muss JSON sein (Kurzbefehl: Anfragetext → JSON)."),
       { status: 400 },
     );
   }
@@ -71,7 +96,10 @@ export async function POST(request: NextRequest) {
         : NaN;
   if (!Number.isFinite(kg) || kg < MIN_KG || kg > MAX_KG) {
     return Response.json(
-      { ok: false, error: `weight muss zwischen ${MIN_KG} und ${MAX_KG} kg liegen` },
+      fail(
+        `weight muss zwischen ${MIN_KG} und ${MAX_KG} kg liegen`,
+        `Kein gültiges Gewicht — erlaubt sind ${MIN_KG}–${MAX_KG} kg.`,
+      ),
       { status: 400 },
     );
   }
@@ -80,7 +108,7 @@ export async function POST(request: NextRequest) {
   if (date !== undefined && date !== null && date !== "") {
     if (typeof date !== "string" || !isValidIsoDate(date)) {
       return Response.json(
-        { ok: false, error: "date muss YYYY-MM-DD sein" },
+        fail("date muss YYYY-MM-DD sein", "Datum muss im Format JJJJ-MM-TT sein."),
         { status: 400 },
       );
     }
@@ -94,5 +122,10 @@ export async function POST(request: NextRequest) {
   revalidatePath("/weight");
   revalidatePath("/weight/entries");
 
-  return Response.json({ ok: true, date: row.date, weightKg: row.weightKg });
+  return Response.json({
+    ok: true,
+    date: row.date,
+    weightKg: row.weightKg,
+    message: `✓ ${formatKg(row.weightKg)} kg für ${formatDay(row.date)} gespeichert`,
+  });
 }

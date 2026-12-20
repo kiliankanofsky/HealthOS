@@ -16,10 +16,10 @@ export const RANGE_OPTIONS: {
   label: string;
   daysBack: number | null;
 }[] = [
-  { value: "1w", label: "1 Woche", daysBack: 7 },
-  { value: "4w", label: "4 Wochen", daysBack: 28 },
-  { value: "12w", label: "12 Wochen", daysBack: 84 },
-  { value: "6m", label: "6 Monate", daysBack: 182 },
+  { value: "1w", label: "1W", daysBack: 7 },
+  { value: "4w", label: "4W", daysBack: 28 },
+  { value: "12w", label: "12W", daysBack: 84 },
+  { value: "6m", label: "6M", daysBack: 182 },
   { value: "max", label: "Max", daysBack: null },
 ];
 

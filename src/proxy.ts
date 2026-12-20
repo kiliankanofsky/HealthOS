@@ -29,8 +29,10 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Alles außer: /account (Login-Seite), /api (Auth-Endpunkte unter
   // /api/auth; /api/cron/sync schützt sich selbst per CRON_SECRET),
-  // Next-Interna und statischen Dateien (Bilder, Icons, …).
+  // Next-Interna, statischen Dateien (Bilder, Icons, …) und dem
+  // Web-App-Manifest (Browser laden es ohne Cookies — ein Login-Redirect
+  // würde „Zum Home-Bildschirm" das App-Icon und den Vollbildmodus nehmen).
   matcher: [
-    "/((?!account|api|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|webp|svg|ico|txt|xml)$).*)",
+    "/((?!account|api|manifest\\.webmanifest|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|webp|svg|ico|txt|xml)$).*)",
   ],
 };

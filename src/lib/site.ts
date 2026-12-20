@@ -78,12 +78,22 @@ export const modules: ModuleConfig[] = [
 ];
 
 // =============================================================
-// Footer-Konfiguration.
+// Haupt-Navigation: Tab-Bar auf dem Handy, Pill-Nav am Desktop.
+// Icons hängt die Client-Komponente (site/TabBar) über den slug an.
 // =============================================================
 
-export const footerLinks: { label: string; href: Route }[] = [
-  { label: "Übersicht", href: "/" },
-  { label: "Weight", href: "/weight" },
-  { label: "Hypertrophy", href: "/hypertrophy" },
-  { label: "Endurance", href: "/endurance" },
+// Nutrition hat keine eigene Seite (/nutrition leitet auf /weight um, die
+// Ernährung steht dort unter dem Gewicht) — daher vier Tabs.
+export type NavSlug = "home" | ModuleSlug;
+
+export const navItems: { slug: NavSlug; label: string; short: string; href: Route }[] = [
+  { slug: "home", label: "Übersicht", short: "Heute", href: "/" },
+  { slug: "weight", label: "Weight", short: "Gewicht", href: "/weight" },
+  { slug: "hypertrophy", label: "Hypertrophy", short: "Kraft", href: "/hypertrophy" },
+  { slug: "endurance", label: "Endurance", short: "Ausdauer", href: "/endurance" },
 ];
+
+export function isNavActive(href: string, pathname: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

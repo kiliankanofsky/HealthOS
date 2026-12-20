@@ -105,7 +105,7 @@ export default async function SwapExercisePage({
           />
         </div>
 
-        <section className="rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+        <section className="rounded-3xl bg-card p-6 surface lg:p-8">
           <ExerciseProgressChart sets={sets} unilateral={unilateral} />
         </section>
 
@@ -113,7 +113,7 @@ export default async function SwapExercisePage({
           <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
             Alle Sätze
           </p>
-          <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+          <div className="overflow-hidden rounded-xl bg-card surface">
             <table className="w-full text-sm">
               <thead className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
                 <tr className="border-b border-border/60">
@@ -198,7 +198,7 @@ function Stat({
   hint?: string;
 }) {
   return (
-    <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+    <div className="rounded-2xl bg-card p-4 surface">
       <p className="text-[10px] font-medium tracking-[0.2em] text-muted-foreground uppercase">
         {label}
       </p>

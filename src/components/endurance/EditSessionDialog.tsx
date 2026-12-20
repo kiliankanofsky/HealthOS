@@ -242,7 +242,7 @@ function SessionEditForm({
           />
         </div>
 
-        <div className="space-y-4 rounded-2xl bg-muted/60 p-4 ring-1 ring-black/5">
+        <div className="space-y-4 rounded-2xl bg-muted/60 p-4 surface">
           {/* Typ + Status inline editierbar (kein Label, kein Dropdown-Pfeil) */}
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className={cn("rounded-full px-1 text-xs font-medium", tone.soft)}>
@@ -401,7 +401,7 @@ function BlockEditor({
   }
 
   return (
-    <div className="rounded-xl bg-card p-3 ring-1 ring-black/5">
+    <div className="rounded-xl bg-card p-3 surface">
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">Block {index + 1}</span>
         <div className="flex items-center gap-2">

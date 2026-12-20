@@ -25,7 +25,14 @@ type Props = {
 
 // Eine Linie pro Satz-Position (Satz 1, Satz 2, ...). Je tiefer der Index,
 // desto heller die Farbe. Skipped Sets (reps=0) werden ausgefiltert ⇒ Lücke.
-const SET_COLORS = ["#0F172A", "#475569", "#94A3B8", "#CBD5E1"];
+// Satz 1 am kräftigsten, danach abgestuft. Über Theme-Variablen, damit die
+// Linien in Hell und Dunkel gleich gut lesbar sind.
+const SET_COLORS = [
+  "var(--color-primary)",
+  "color-mix(in oklch, var(--color-primary) 55%, var(--color-muted-foreground))",
+  "var(--color-muted-foreground)",
+  "color-mix(in oklch, var(--color-muted-foreground) 50%, transparent)",
+];
 
 type ChartRow = {
   date: string;
@@ -143,7 +150,7 @@ export function ExerciseProgressChart({ sets, unilateral, swaps }: Props) {
             data={rows}
             margin={{ top: 8, right: 16, bottom: 8, left: -16 }}
           >
-            <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
+            <CartesianGrid stroke="var(--color-border)" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={formatShortDate}
@@ -166,7 +173,7 @@ export function ExerciseProgressChart({ sets, unilateral, swaps }: Props) {
                 const swapName = swapNameByDate.get(dateStr);
                 if (swapName !== undefined) {
                   return (
-                    <div className="rounded-lg bg-card px-3 py-2 text-xs shadow-md ring-1 ring-foreground/10">
+                    <div className="rounded-lg bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md surface">
                       <p className="mb-1 font-medium">{formatLong(dateStr)}</p>
                       <p className="text-muted-foreground">
                         Übung ausgetauscht{swapName ? `: ${swapName}` : ""}
@@ -179,7 +186,7 @@ export function ExerciseProgressChart({ sets, unilateral, swaps }: Props) {
                 }
                 const dayMeta = metaByDateAndSet.get(dateStr);
                 return (
-                  <div className="rounded-lg bg-card px-3 py-2 text-xs shadow-md ring-1 ring-foreground/10">
+                  <div className="rounded-lg bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md surface">
                     <p className="mb-1 font-medium">{formatLong(dateStr)}</p>
                     {payload
                       .filter(

@@ -153,7 +153,7 @@ export async function RotationSection() {
               key={tpl.id}
               href={`/hypertrophy/${tpl.slug}`}
               className={cn(
-                "group flex flex-col gap-4 overflow-hidden rounded-2xl bg-card p-5 ring-1 ring-foreground/10 shadow-sm",
+                "group flex flex-col gap-4 overflow-hidden rounded-2xl bg-card p-5 surface shadow-sm",
                 "transition-all hover:-translate-y-0.5 hover:shadow-md hover:ring-foreground/15",
               )}
             >

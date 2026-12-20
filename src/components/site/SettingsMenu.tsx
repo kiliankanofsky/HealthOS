@@ -14,20 +14,13 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-type Variant = "light" | "dark" | "transparent";
-
 // Einstellungs-Menü oben rechts im Header: Burger-Icon (3 Striche) öffnet
 // ein Popover mit Konto-Link und Hell/Dunkel-Umschalter. Kontrolliertes
 // open-State, damit das Menü beim Klick auf den Konto-Link zugeht.
-export function SettingsMenu({ variant = "light" }: { variant?: Variant }) {
+export function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const { data: sessionData, isPending } = authClient.useSession();
-
-  const triggerTone =
-    variant === "light"
-      ? "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
-      : "text-white/70 hover:bg-white/10 hover:text-white";
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -36,7 +29,7 @@ export function SettingsMenu({ variant = "light" }: { variant?: Variant }) {
         className={cn(
           "inline-flex size-9 items-center justify-center rounded-full transition-colors",
           "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30",
-          triggerTone,
+          "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
         )}
       >
         <Menu className="size-5" aria-hidden />

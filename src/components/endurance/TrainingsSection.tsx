@@ -111,7 +111,7 @@ function TrainingsCard({
       ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
       : "bg-[#FC5200]/15 text-[#FC5200]";
   return (
-    <div className="flex flex-col rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-8">
+    <div className="flex flex-col rounded-3xl bg-card p-6 surface lg:p-8">
       <Link href={href} className="group flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span

@@ -82,7 +82,7 @@ export function ZoneTimeCard({ runs, hrZones }: Props) {
   const subtitle = `ZEIT IN ZONEN · ${title.toUpperCase()}`;
 
   return (
-    <section className="rounded-3xl bg-card p-4 ring-1 ring-black/5 shadow-sm sm:p-6 lg:p-8">
+    <section className="rounded-3xl bg-card p-4 surface sm:p-6 lg:p-8">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] font-medium tracking-[0.22em] text-muted-foreground uppercase">
           {subtitle}

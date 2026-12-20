@@ -89,16 +89,17 @@ export function KmGraphSection({ allWeeks, runs }: Props) {
         <PeriodPicker value={range} onChange={setRange} />
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-6">
+      <div className="mt-4 grid grid-cols-3 gap-4">
         <Stat label="Distanz" value={formatKm(stats.distanceKm)} unit="km" />
         <Stat
           label="Zeit"
           value={
             hours > 0
-              ? `${hours}h ${String(minutes).padStart(2, "0")}`
+              ? `${hours}:${String(minutes).padStart(2, "0")}`
               : `${minutes}`
           }
-          unit="min"
+          // „4:47 h" statt „4h 47 min": passt auf dem iPhone in eine Zeile.
+          unit={hours > 0 ? "h" : "min"}
         />
         <Stat
           label="Höhenmeter"
@@ -207,8 +208,10 @@ function Stat({
 }) {
   return (
     <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-heading text-2xl font-semibold tabular-nums">
+      <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+        {label}
+      </p>
+      <p className="mt-1.5 font-heading text-2xl font-semibold whitespace-nowrap tabular-nums">
         {value}
         <span className="ml-1 text-sm font-normal text-muted-foreground">
           {unit}

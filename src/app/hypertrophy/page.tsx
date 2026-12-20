@@ -81,7 +81,7 @@ export default async function HypertrophyPage() {
             Gym Log
           </h1>
           <p className="max-w-xl text-sm text-muted-foreground">
-            e1RM-Verlauf pro Satz, übungs-übergreifend getrackt. Garmin-Sync per `npm run db:sync:garmin`.
+            Sätze, e1RM-Verlauf und Rotation — Trainings kommen automatisch von Garmin.
           </p>
           <div className="pt-2">
             <SyncNowSlot />
@@ -100,7 +100,7 @@ export default async function HypertrophyPage() {
         auf Mobile (Kalender oben, Avatar darunter).
       */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="rounded-3xl bg-card p-4 ring-1 ring-black/5 shadow-sm sm:p-6 lg:col-span-2 lg:p-8">
+        <section className="rounded-3xl bg-card p-4 surface sm:p-6 lg:col-span-2 lg:p-8">
           <Calendar markers={markers} tags={tags} />
         </section>
         <OverviewAvatarPanel

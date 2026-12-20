@@ -120,7 +120,7 @@ export function TrainingZoneCalculator({
               : "—"}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl ring-1 ring-black/5">
+        <div className="overflow-x-auto rounded-2xl surface">
           <table className="w-full table-fixed text-sm">
             <colgroup>
               <col className="w-[22%]" />

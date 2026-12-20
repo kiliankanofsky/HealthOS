@@ -42,7 +42,7 @@ export function PlanOverviewCard({ plan, weeks, sessions, todayIso }: Props) {
       : 0;
 
   return (
-    <section className="flex h-full flex-col rounded-3xl bg-card p-6 ring-1 ring-black/5 shadow-sm lg:p-7">
+    <section className="flex h-full flex-col rounded-3xl bg-card p-6 surface lg:p-7">
       <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
         Übersicht
       </p>
