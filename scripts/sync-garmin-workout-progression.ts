@@ -41,7 +41,7 @@ async function main() {
     );
     for (const c of e.changes) {
       console.log(
-        `  ${c.exercise.padEnd(42)} ${fmt(c.from.weightKg, c.from.reps).padEnd(16)} → ${fmt(c.to.weightKg, c.to.reps)}`,
+        `  ${c.exercise.padEnd(42)} ${fmt(c.from.weightKg, c.from.reps).padEnd(16)} → ${fmt(c.to.weightKg, c.to.reps)}${c.basedOn !== e.sessionDate ? `  (aus Session ${c.basedOn})` : ""}`,
       );
     }
     if (e.skippedSteps.length > 0) {

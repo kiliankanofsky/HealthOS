@@ -80,6 +80,9 @@ type WorkoutListItem = {
 
 export type StepChange = {
   exercise: string;
+  // Datum der Session, aus der die Vorgabe stammt (bei übersprungenen
+  // Übungen älter als die letzte Session).
+  basedOn: string;
   from: { weightKg: number | null; reps: number | null };
   to: { weightKg: number | null; reps: number };
 };
@@ -99,7 +102,7 @@ export type WorkoutProgressionResult = {
 };
 
 // Ziel-Vorgabe pro Übung aus der letzten Session (siehe targetsForTemplate).
-type Target = { weightKg: number; reps: number };
+type Target = { weightKg: number; reps: number; sessionDate: string };
 
 // ---- Struktur-Fingerprint ----
 // Alles, was NICHT verändert werden darf. Gewicht und Reps-Ende-Kriterium der
@@ -168,42 +171,55 @@ function currentReps(step: WorkoutStep): number | null {
     : null;
 }
 
-// Vorgaben aus der jüngsten Session der Einheit, je Übungs-ID. Slots, die in
-// dieser Session per Override durch eine andere Übung ersetzt waren, liefern
-// bewusst nichts — deren Gewicht gehört zu einer anderen Übung.
+// Wie weit zurück eine übersprungene Übung ihren letzten Wert holen darf.
+// 10 Sessions ≈ 3–5 Wochen — älter wäre eher eine veraltete Vorgabe.
+const FALLBACK_SESSIONS = 10;
+
+// Vorgaben je Übungs-ID: erster Satz (Gewicht + Reps) aus der jüngsten
+// Session, in der die Übung wirklich gemacht wurde. Meist ist das die letzte
+// Session; wurde die Übung dort übersprungen, zählt die davor usw. — sonst
+// bliebe auf der Uhr still ein Wert stehen, der nie aktualisiert wird.
+// Slots mit Override (anderes Gerät) zählen in jener Session nicht: deren
+// Gewicht gehört zu einer anderen Übung.
 async function targetsForTemplate(
   templateId: number,
 ): Promise<{ sessionDate: string | null; targets: Map<number, Target> }> {
   const sessions = await getSessionsByTemplate(templateId); // neueste zuerst
-  const latest = sessions[0];
   const targets = new Map<number, Target>();
-  if (!latest) return { sessionDate: null, targets };
+  if (sessions.length === 0) return { sessionDate: null, targets };
 
-  const [slots, sets, overrides] = await Promise.all([
-    getTemplateExercises(templateId),
-    getSetsBySession(latest.id),
-    getOverridesForSession(latest.id),
-  ]);
-  const overridden = new Set(overrides.map((o) => o.templateExerciseId));
+  const slots = await getTemplateExercises(templateId);
+  const open = new Set(slots.map((s) => s.templateExercise.id));
 
-  for (const slot of slots) {
-    if (overridden.has(slot.templateExercise.id)) continue;
-    const slotSets = sets.filter(
-      (s) =>
-        s.templateExerciseId === slot.templateExercise.id &&
-        s.weightKg != null &&
-        s.reps != null &&
-        s.reps > 0,
-    );
-    if (slotSets.length === 0) continue;
-    // Vorgabe = erster Satz der Übung (Gewicht + Reps dieses Satzes).
-    const first = slotSets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a));
-    targets.set(slot.exercise.id, {
-      weightKg: first.weightKg ?? 0,
-      reps: first.reps ?? 0,
-    });
+  for (const session of sessions.slice(0, FALLBACK_SESSIONS)) {
+    if (open.size === 0) break;
+    const [sets, overrides] = await Promise.all([
+      getSetsBySession(session.id),
+      getOverridesForSession(session.id),
+    ]);
+    const overridden = new Set(overrides.map((o) => o.templateExerciseId));
+
+    for (const slot of slots) {
+      const slotId = slot.templateExercise.id;
+      if (!open.has(slotId) || overridden.has(slotId)) continue;
+      const slotSets = sets.filter(
+        (s) =>
+          s.templateExerciseId === slotId &&
+          s.weightKg != null &&
+          s.reps != null &&
+          s.reps > 0,
+      );
+      if (slotSets.length === 0) continue;
+      const first = slotSets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a));
+      targets.set(slot.exercise.id, {
+        weightKg: first.weightKg ?? 0,
+        reps: first.reps ?? 0,
+        sessionDate: session.date,
+      });
+      open.delete(slotId);
+    }
   }
-  return { sessionDate: latest.date, targets };
+  return { sessionDate: sessions[0].date, targets };
 }
 
 export async function syncGarminWorkoutProgression(options: {
@@ -276,6 +292,7 @@ export async function syncGarminWorkoutProgression(options: {
         step.endConditionValue = target.reps;
         entry.changes.push({
           exercise: code ?? "?",
+          basedOn: target.sessionDate,
           from: { weightKg: fromWeight, reps: fromReps },
           to: { weightKg: toWeight, reps: target.reps },
         });

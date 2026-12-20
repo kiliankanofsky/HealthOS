@@ -96,18 +96,53 @@ async function syncStrength(): Promise<Record<string, unknown>> {
   };
 }
 
-async function syncWorkoutProgression(): Promise<Record<string, unknown>> {
+// Garmin hakt gelegentlich (Token-Refresh, 429, Netz). Der Schritt ist
+// idempotent, also einfach im selben Lauf noch einmal versuchen, statt bis zum
+// nächsten Cron (bis zu 16 h) auf veralteten Vorgaben zu sitzen.
+const PROGRESSION_RETRY_DELAY_MS = 5_000;
+
+async function runProgressionOnce() {
   const client = await getGarminClient();
-  const result = await syncGarminWorkoutProgression({ client });
-  const failed = result.entries.filter((e) => e.status === "error");
-  if (failed.length > 0) {
-    throw new Error(failed.map((e) => `${e.workout}: ${e.reason}`).join("; "));
+  return syncGarminWorkoutProgression({ client });
+}
+
+async function syncWorkoutProgression(): Promise<Record<string, unknown>> {
+  let result: Awaited<ReturnType<typeof runProgressionOnce>>;
+  let updatedFirstTry: string[] = [];
+  try {
+    result = await runProgressionOnce();
+    if (result.entries.some((e) => e.status === "error")) {
+      updatedFirstTry = result.entries.filter((e) => e.status === "updated").map((e) => e.workout);
+      throw new Error("retry");
+    }
+  } catch {
+    await new Promise((r) => setTimeout(r, PROGRESSION_RETRY_DELAY_MS));
+    result = await runProgressionOnce();
+  }
+
+  const updated = [
+    ...updatedFirstTry,
+    ...result.entries.filter((e) => e.status === "updated").map((e) => e.workout),
+  ];
+  // Eine Einheit in Rotation ohne (eindeutiges) Garmin-Workout wäre sonst ein
+  // stiller Dauerzustand: die Uhr bekäme nie neue Werte. Als Fehler melden.
+  const problems = result.entries
+    .filter((e) => e.status === "error" || e.status === "skipped")
+    .filter((e) => e.reason !== "noch keine Session in HealthOS")
+    .map((e) => `${e.workout}: ${e.reason}`);
+  if (problems.length > 0) {
+    throw new Error(
+      `${problems.join("; ")}${updated.length > 0 ? ` (aktualisiert: ${updated.join(", ")})` : ""}`,
+    );
   }
   return {
-    updated: result.updated,
-    workouts: result.entries
-      .filter((e) => e.status === "updated")
-      .map((e) => e.workout),
+    updated: updated.length,
+    workouts: updated,
+    // Übungs-Schritte im Garmin-Workout, für die HealthOS in den letzten
+    // Sessions keine Werte hat (fehlender Garmin-Code o.ä.).
+    unmatchedSteps: result.entries.flatMap((e) =>
+      e.skippedSteps.map((s) => `${e.workout}: ${s}`),
+    ),
   };
 }
 
@@ -299,6 +334,14 @@ function buildChanges(results: SyncSummary["results"]): string[] {
     out.push(
       `Garmin-Workout${Array.isArray(names) && names.length > 1 ? "s" : ""} aktualisiert: ${Array.isArray(names) ? names.join(", ") : ""} (Gewicht/Reps der letzten Session)`,
     );
+  }
+  if (!results.workoutProgression.ok) {
+    out.push(`Garmin-Workouts nicht aktualisiert — ${results.workoutProgression.error}`);
+  } else {
+    const unmatched = (results.workoutProgression as Record<string, unknown>).unmatchedSteps;
+    if (Array.isArray(unmatched) && unmatched.length > 0) {
+      out.push(`Ohne Vorgabe auf der Uhr (kein Wert in HealthOS): ${unmatched.join(", ")}`);
+    }
   }
 
   const runsNew = num(results.garminRuns, "imported");
