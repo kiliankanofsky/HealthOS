@@ -8,6 +8,12 @@ import {
   getSetsBySession,
   getTemplateExercises,
 } from "@/lib/db/queries";
+import type { WorkoutSession } from "@/lib/db/schema";
+import {
+  getStrengthWatches,
+  queueWorkoutForWatches,
+  type Watch,
+} from "@/lib/integrations/garmin-device-push";
 
 // ============================================================
 // Garmin-Workout-Progression.
@@ -22,14 +28,22 @@ import {
 // pro Übungs-Schritt `weightValue` sowie das Ende-Kriterium
 // (`lap.button` → `reps` mit Wiederholungszahl). Abgesichert doppelt:
 //   1. Vor dem Upload: Struktur-Fingerprint alt vs. neu muss identisch sein.
-//   2. Nach dem Upload: Workout neu laden und Fingerprint erneut prüfen;
-//      weicht er ab, wird das Original zurückgeschrieben.
+//   2. Nach dem Upload: Workout neu laden, Fingerprint und Werte erneut
+//      prüfen; weicht etwas ab, wird das Original zurückgeschrieben.
+//
+// Speichern allein reicht nicht: die Uhr behält ihre alte Kopie, bis das
+// Workout an sie gesendet wird (siehe garmin-device-push.ts). Deshalb gehört
+// das Senden fest zum Update — ohne Nachricht an die Uhr wird auch das
+// Workout nicht geändert.
 //
 // Idempotent: stimmen die Vorgaben schon, wird nichts hochgeladen. Deshalb
 // kann der Schritt bei jedem Sync laufen, ohne eigenen Zustand zu speichern.
 // ============================================================
 
 const WORKOUT_URL = "https://connectapi.garmin.com/workout-service/workout";
+const ACTIVITY_URL = "https://connectapi.garmin.com/activity-service/activity";
+
+const KILOGRAM = { unitId: 8, unitKey: "kilogram", factor: 1000 } as const;
 
 const REPS_END_CONDITION = {
   conditionTypeId: 10,
@@ -72,6 +86,17 @@ type WorkoutDetail = {
   [key: string]: unknown;
 };
 
+// Workout-Kopie, mit der die Uhr eine Aktivität aufgezeichnet hat.
+type RecordedWorkout = {
+  steps?: Array<{
+    intensity?: string | null;
+    durationType?: string | null;
+    durationValue?: number | null;
+    exerciseCategory?: string | null;
+    exerciseName?: string | null;
+  }>;
+};
+
 type WorkoutListItem = {
   workoutId: number;
   workoutName: string;
@@ -94,6 +119,11 @@ export type WorkoutProgressionEntry = {
   reason?: string;
   changes: StepChange[];
   skippedSteps: string[];
+  // Uhren, für die das Workout in diesem Lauf zum Abholen bereitgelegt wurde.
+  sentTo: string[];
+  // Gesetzt, wenn die Uhr im letzten Training nicht die erwarteten Vorgaben
+  // hatte (siehe checkWatchCopy).
+  watchWarning?: string;
 };
 
 export type WorkoutProgressionResult = {
@@ -181,12 +211,12 @@ const FALLBACK_SESSIONS = 10;
 // bliebe auf der Uhr still ein Wert stehen, der nie aktualisiert wird.
 // Slots mit Override (anderes Gerät) zählen in jener Session nicht: deren
 // Gewicht gehört zu einer anderen Übung.
-async function targetsForTemplate(
+async function targetsFromSessions(
   templateId: number,
-): Promise<{ sessionDate: string | null; targets: Map<number, Target> }> {
-  const sessions = await getSessionsByTemplate(templateId); // neueste zuerst
+  sessions: WorkoutSession[], // neueste zuerst
+): Promise<Map<number, Target>> {
   const targets = new Map<number, Target>();
-  if (sessions.length === 0) return { sessionDate: null, targets };
+  if (sessions.length === 0) return targets;
 
   const slots = await getTemplateExercises(templateId);
   const open = new Set(slots.map((s) => s.templateExercise.id));
@@ -219,14 +249,89 @@ async function targetsForTemplate(
       open.delete(slotId);
     }
   }
-  return { sessionDate: sessions[0].date, targets };
+  return targets;
+}
+
+// Trägt die Vorgaben in alle Übungs-Schritte ein (verändert `workout`) und
+// meldet, was sich dadurch geändert hat.
+function applyTargets(
+  workout: WorkoutDetail,
+  aliasMap: Map<string, number>,
+  targets: Map<number, Target>,
+): { changes: StepChange[]; skippedSteps: string[] } {
+  const changes: StepChange[] = [];
+  const skippedSteps: string[] = [];
+  forEachExerciseStep(workout, (step) => {
+    const code = stepCode(step);
+    const exerciseId = code ? aliasMap.get(code.toLowerCase()) : undefined;
+    const target = exerciseId != null ? targets.get(exerciseId) : undefined;
+    if (!target) {
+      skippedSteps.push(code ?? "(ohne Code)");
+      return;
+    }
+    // Gewicht 0 (Körpergewicht) heißt bei Garmin "kein Gewicht", nicht "0 kg".
+    const fromWeight = step.weightValue || null;
+    const toWeight = target.weightKg || null;
+    const fromReps = currentReps(step);
+    // HealthOS rechnet in kg — ein Schritt in Pfund bekäme sonst falsche Werte.
+    const wrongUnit =
+      toWeight !== null && step.weightUnit?.unitKey !== KILOGRAM.unitKey;
+    if (fromWeight === toWeight && fromReps === target.reps && !wrongUnit) return;
+
+    step.weightValue = toWeight;
+    if (wrongUnit) step.weightUnit = { ...KILOGRAM };
+    step.endCondition = { ...REPS_END_CONDITION };
+    step.endConditionValue = target.reps;
+    changes.push({
+      exercise: code ?? "?",
+      basedOn: target.sessionDate,
+      from: { weightKg: fromWeight, reps: fromReps },
+      to: { weightKg: toWeight, reps: target.reps },
+    });
+  });
+  return { changes, skippedSteps };
+}
+
+// Hatte die Uhr im letzten Training die richtigen Vorgaben? Garmin speichert
+// zu jeder Aktivität die Workout-Kopie der Uhr. Sie muss den Werten aus den
+// Sessions DAVOR entsprechen; sonst kam das letzte Update nie auf der Uhr an,
+// obwohl auf dem Server alles stimmt. Verglichen werden die Wiederholungen —
+// das Gewicht liefert Garmin an dieser Stelle nicht mit.
+async function checkWatchCopy(
+  client: GarminConnect,
+  templateId: number,
+  sessions: WorkoutSession[],
+  aliasMap: Map<string, number>,
+): Promise<string | undefined> {
+  const [last, ...earlier] = sessions;
+  if (!last?.garminActivityId || earlier.length === 0) return undefined;
+
+  const recorded = await client.client.get<RecordedWorkout[]>(
+    `${ACTIVITY_URL}/${last.garminActivityId}/workouts`,
+  );
+  const expected = await targetsFromSessions(templateId, earlier);
+  let total = 0;
+  let outdated = 0;
+  for (const step of (recorded ?? []).flatMap((w) => w.steps ?? [])) {
+    const code = step.exerciseName || step.exerciseCategory;
+    const exerciseId = code ? aliasMap.get(code.toLowerCase()) : undefined;
+    const target = exerciseId != null ? expected.get(exerciseId) : undefined;
+    if (!target) continue;
+    total += 1;
+    if (step.durationType !== "REPS" || step.durationValue !== target.reps) outdated += 1;
+  }
+  if (outdated === 0) return undefined;
+  return `Uhr hatte im Training am ${last.date} bei ${outdated} von ${total} Übungen noch alte Vorgaben`;
 }
 
 export async function syncGarminWorkoutProgression(options: {
   client: GarminConnect;
   dryRun?: boolean;
+  // Workouts auch dann an die Uhr senden, wenn die Vorgaben schon stimmen
+  // (z.B. neue oder zurückgesetzte Uhr).
+  resend?: boolean;
 }): Promise<WorkoutProgressionResult> {
-  const { client, dryRun = false } = options;
+  const { client, dryRun = false, resend = false } = options;
   const result: WorkoutProgressionResult = { updated: 0, entries: [] };
 
   const templates = (await getAllTemplates()).filter(
@@ -240,6 +345,16 @@ export async function syncGarminWorkoutProgression(options: {
     (w) => w.sportType?.sportTypeKey === "strength_training",
   );
 
+  // Erst laden, wenn wirklich etwas zu senden ist — meist ist nichts zu tun.
+  let watches: Watch[] | undefined;
+  const loadWatches = async () => {
+    watches ??= await getStrengthWatches(client);
+    if (watches.length === 0) {
+      throw new Error("keine Uhr für Kraft-Workouts in Garmin Connect gefunden");
+    }
+    return watches;
+  };
+
   for (const tpl of templates) {
     const matches = strengthWorkouts.filter(
       (w) => workoutNameKey(w.workoutName) === workoutNameKey(tpl.name),
@@ -250,6 +365,7 @@ export async function syncGarminWorkoutProgression(options: {
       status: "skipped",
       changes: [],
       skippedSteps: [],
+      sentTo: [],
     };
     result.entries.push(entry);
 
@@ -262,44 +378,35 @@ export async function syncGarminWorkoutProgression(options: {
     }
 
     try {
-      const { sessionDate, targets } = await targetsForTemplate(tpl.id);
-      entry.sessionDate = sessionDate;
-      if (!sessionDate) {
+      const sessions = await getSessionsByTemplate(tpl.id); // neueste zuerst
+      if (sessions.length === 0) {
         entry.reason = "noch keine Session in HealthOS";
         continue;
+      }
+      entry.sessionDate = sessions[0].date;
+      const targets = await targetsFromSessions(tpl.id, sessions);
+
+      try {
+        entry.watchWarning = await checkWatchCopy(client, tpl.id, sessions, aliasMap);
+      } catch (err) {
+        // Nur Diagnose — darf das eigentliche Update nicht verhindern.
+        entry.watchWarning = `Stand auf der Uhr nicht prüfbar (${err instanceof Error ? err.message : String(err)})`;
       }
 
       const url = `${WORKOUT_URL}/${matches[0].workoutId}`;
       const original = await client.client.get<WorkoutDetail>(url);
       const updated = structuredClone(original);
+      const { changes, skippedSteps } = applyTargets(updated, aliasMap, targets);
+      entry.changes = changes;
+      entry.skippedSteps = skippedSteps;
 
-      forEachExerciseStep(updated, (step) => {
-        const code = stepCode(step);
-        const exerciseId = code ? aliasMap.get(code.toLowerCase()) : undefined;
-        const target = exerciseId != null ? targets.get(exerciseId) : undefined;
-        if (!target) {
-          entry.skippedSteps.push(code ?? "(ohne Code)");
-          return;
-        }
-        const fromWeight = step.weightValue ?? null;
-        const fromReps = currentReps(step);
-        // Gewicht 0 (z.B. Körpergewicht) nicht als "0 kg" eintragen.
-        const toWeight = target.weightKg > 0 ? target.weightKg : fromWeight;
-        if (fromWeight === toWeight && fromReps === target.reps) return;
-
-        step.weightValue = toWeight;
-        step.endCondition = { ...REPS_END_CONDITION };
-        step.endConditionValue = target.reps;
-        entry.changes.push({
-          exercise: code ?? "?",
-          basedOn: target.sessionDate,
-          from: { weightKg: fromWeight, reps: fromReps },
-          to: { weightKg: toWeight, reps: target.reps },
-        });
-      });
-
-      if (entry.changes.length === 0) {
+      if (changes.length === 0) {
         entry.status = "unchanged";
+        if (resend && !dryRun) {
+          const targetWatches = await loadWatches();
+          await queueWorkoutForWatches(client, targetWatches, original);
+          entry.sentTo = targetWatches.map((w) => w.name);
+        }
         continue;
       }
 
@@ -315,17 +422,33 @@ export async function syncGarminWorkoutProgression(options: {
         continue;
       }
 
+      // Reihenfolge ist Absicht: ERST die Nachricht für die Uhr, DANN das
+      // Update. Scheitert die Nachricht, bleibt das Workout unverändert und der
+      // nächste Sync versucht beides erneut. Andersherum wären die Werte schon
+      // "aktuell", und niemand würde sie je noch zur Uhr schicken.
+      const targetWatches = await loadWatches();
+      await queueWorkoutForWatches(client, targetWatches, original);
       await client.client.put(url, updated);
 
-      // Nachkontrolle: Garmin hat das Workout exakt in seiner Struktur behalten?
-      const after = await client.client.get<WorkoutDetail>(url);
-      if (fingerprint(after) !== before) {
+      try {
+        const after = await client.client.get<WorkoutDetail>(url);
+        if (fingerprint(after) !== before) {
+          throw new Error("Garmin hat die Struktur verändert");
+        }
+        if (applyTargets(structuredClone(after), aliasMap, targets).changes.length > 0) {
+          throw new Error("Garmin hat die Vorgaben nicht vollständig übernommen");
+        }
+        // Hat die Uhr genau zwischen Nachricht und Update synchronisiert, hat
+        // sie noch den alten Stand geholt — dann wird erneut gesendet.
+        await queueWorkoutForWatches(client, targetWatches, original);
+      } catch (err) {
         await client.client.put(url, original);
-        entry.status = "error";
-        entry.reason = "Garmin hat die Struktur verändert — Original wiederhergestellt";
-        continue;
+        throw new Error(
+          `${err instanceof Error ? err.message : String(err)} — Original wiederhergestellt`,
+        );
       }
 
+      entry.sentTo = targetWatches.map((w) => w.name);
       entry.status = "updated";
       result.updated += 1;
     } catch (err) {

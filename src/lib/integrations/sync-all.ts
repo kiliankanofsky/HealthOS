@@ -80,6 +80,8 @@ async function safe<T extends Record<string, unknown>>(
     return { ok: true, ...data };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    // Beim Cron sieht niemand die Antwort — ohne Log wäre der Fehler unsichtbar.
+    console.error(`[sync] ${fn.name || "schritt"}: ${message}`);
     return { ok: false, error: message };
   }
 }
@@ -142,6 +144,10 @@ async function syncWorkoutProgression(): Promise<Record<string, unknown>> {
     // Sessions keine Werte hat (fehlender Garmin-Code o.ä.).
     unmatchedSteps: result.entries.flatMap((e) =>
       e.skippedSteps.map((s) => `${e.workout}: ${s}`),
+    ),
+    // Uhr hat im letzten Training mit einer alten Workout-Kopie gearbeitet.
+    watchWarnings: result.entries.flatMap((e) =>
+      e.watchWarning ? [`${e.workout}: ${e.watchWarning}`] : [],
     ),
   };
 }
@@ -332,7 +338,7 @@ function buildChanges(results: SyncSummary["results"]): string[] {
   if (num(results.workoutProgression, "updated") > 0) {
     const names = (results.workoutProgression as Record<string, unknown>).workouts;
     out.push(
-      `Garmin-Workout${Array.isArray(names) && names.length > 1 ? "s" : ""} aktualisiert: ${Array.isArray(names) ? names.join(", ") : ""} (Gewicht/Reps der letzten Session)`,
+      `Garmin-Workout${Array.isArray(names) && names.length > 1 ? "s" : ""} aktualisiert: ${Array.isArray(names) ? names.join(", ") : ""} (Gewicht/Reps der letzten Session) — kommt beim nächsten Sync der Uhr an`,
     );
   }
   if (!results.workoutProgression.ok) {
@@ -342,6 +348,8 @@ function buildChanges(results: SyncSummary["results"]): string[] {
     if (Array.isArray(unmatched) && unmatched.length > 0) {
       out.push(`Ohne Vorgabe auf der Uhr (kein Wert in HealthOS): ${unmatched.join(", ")}`);
     }
+    const warnings = (results.workoutProgression as Record<string, unknown>).watchWarnings;
+    if (Array.isArray(warnings)) out.push(...warnings.map(String));
   }
 
   const runsNew = num(results.garminRuns, "imported");
